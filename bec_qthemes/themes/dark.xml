@@ -1,21 +1,27 @@
 <?xml version='1.0' encoding='utf-8'?>
-<theme name="dark">
+<theme name="dark" mode="dark">
   <color name="PRIMARY">#6089ef</color>
   <color name="PRIMARY_LIGHT">#86a9ff</color>
-  <color name="PRIMARY_DARK">#5072c7</color>
+  <color name="PRIMARY_DARK">#4a69ba</color>
   <color name="ON_PRIMARY">#ffffff</color>
   <color name="BG">#1e1f22</color>
   <color name="CARD_BG">#2b2c2f</color>
   <color name="FIELD_BG">#26272a</color>
-  <color name="FG">#dddddd</color>
-  <color name="BORDER">#464749</color>
+  <color name="ALT_BG">#2d2e32</color>
+  <color name="HEADER_BG">#323337</color>
+  <color name="BUTTON_BG">#2b2c2f</color>
+  <color name="FG">#dfe1e5</color>
+  <color name="BORDER">#4a4b4e</color>
+  <color name="SEPARATOR">#3a3b3e</color>
   <color name="ACCENT_DEFAULT">#40B6E0</color>
   <color name="ACCENT_HIGHLIGHT">#DB5860</color>
   <color name="ACCENT_WARNING">#EDA200</color>
   <color name="ACCENT_EMERGENCY">#E0534B</color>
   <color name="ACCENT_SUCCESS">#59A869</color>
-  <color name="RADIUS_SMALL">5px</color>
-  <color name="RADIUS_MEDIUM">9px</color>
+  <color name="ON_EMERGENCY">#151517</color>
+  <color name="ON_SUCCESS">#12190f</color>
+  <color name="RADIUS_SMALL">4px</color>
+  <color name="RADIUS_MEDIUM">6px</color>
   <color name="RADIUS_LARGE">9px</color>
   <color name="CONTRAST_FACTOR">1.00</color>
 </theme>

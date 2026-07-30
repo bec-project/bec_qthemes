@@ -512,7 +512,9 @@ class ThemeWidget(QWidget):
             QMessageBox.information(self, "Add Variable", f"'{name}' already exists.")
             return
         if name.upper() in RADIUS_KEYS:
-            self._insert_radius_row(name.upper(), int(DEFAULT_RADIUS[name.upper()].replace("px", "")))
+            self._insert_radius_row(
+                name.upper(), int(DEFAULT_RADIUS[name.upper()].replace("px", ""))
+            )
             self.apply_theme()
             return
         chosen = QColorDialog.getColor(QColor("#3b82f6"), self, f"Choose color for {name}")
@@ -535,7 +537,9 @@ class ThemeWidget(QWidget):
 
     def _save_theme_as(self):
         base = self.theme_combo.currentText() or "Untitled"
-        name, ok = QInputDialog.getText(self, "Save Theme As", "New theme name:", text=f"{base} Copy")
+        name, ok = QInputDialog.getText(
+            self, "Save Theme As", "New theme name:", text=f"{base} Copy"
+        )
         if not ok or not name.strip():
             return
         name = name.strip()
