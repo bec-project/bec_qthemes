@@ -161,6 +161,12 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("THEME_MODE", "dark" if dark else "light")
     result.setdefault("IS_DARK", "true" if dark else "false")
 
+    # Secondary surfaces (mirrors the palette fallbacks so QSS can use them)
+    result.setdefault("ALT_BG", mix(field_bg, fg if dark else bg, 0.06).name())
+    result.setdefault("HEADER_BG", mix(card_bg, fg if dark else bg, 0.07).name())
+    result.setdefault("BUTTON_BG", card_bg.name())
+    result.setdefault("SEPARATOR", border.name())
+
     # Disabled tokens — FG dimmed enough to look disabled but still >= ~3:1
     result.setdefault("DISABLED_FG", mix(fg, field_bg, 0.45).name())
     # Disabled controls stay visible as shapes: a quiet fill and an outline that still shows

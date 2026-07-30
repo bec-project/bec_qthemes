@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from qtpy.QtCore import QCoreApplication, Qt
+from qtpy.QtCore import QCoreApplication
 from qtpy.QtWidgets import (
     QApplication,
     QHBoxLayout,
@@ -32,7 +32,6 @@ class GalleryWindow(QWidget):
         self.setWindowTitle("bec_qthemes — Widget Gallery")
         self.resize(1280, 860)
 
-        app = QApplication.instance()
         apply_theme(theme)
 
         root = QVBoxLayout(self)

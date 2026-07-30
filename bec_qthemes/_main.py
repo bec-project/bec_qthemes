@@ -59,8 +59,10 @@ def apply_theme(
     # (theme + template + additional_qss all unchanged).
     signature = f"{theme_path}|{qss_template_path}|{hash(additional_qss)}"
     app_wide = target is None or isinstance(target, QApplication)
-    if app_wide and app.property(_SIGNATURE_PROPERTY) == signature and isinstance(
-        getattr(app, "theme", None), Theme
+    if (
+        app_wide
+        and app.property(_SIGNATURE_PROPERTY) == signature
+        and isinstance(getattr(app, "theme", None), Theme)
     ):
         return
 

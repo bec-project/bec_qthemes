@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Callable
 
 from qtpy.QtCore import QDate, QDateTime, Qt, QTime
-from qtpy.QtGui import QIcon, QStandardItem, QStandardItemModel
+from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import (
     QAbstractSpinBox,
     QCalendarWidget,
@@ -23,7 +23,6 @@ from qtpy.QtWidgets import (
     QDockWidget,
     QDoubleSpinBox,
     QFontComboBox,
-    QFormLayout,
     QFrame,
     QGridLayout,
     QGroupBox,
@@ -237,7 +236,16 @@ def page_buttons() -> QWidget:
                 "disabled",
                 tool_disabled,
             ],
-            ["menu popup", tool_menu, "instant popup", tool_instant, "small", tool_sm, "large", tool_lg],
+            [
+                "menu popup",
+                tool_menu,
+                "instant popup",
+                tool_instant,
+                "small",
+                tool_sm,
+                "large",
+                tool_lg,
+            ],
         ]
     )
 
@@ -279,7 +287,9 @@ def page_text_inputs() -> QWidget:
     )
 
     text_edit = QTextEdit()
-    text_edit.setPlainText("QTextEdit — rich text editor.\nSelect some text to see selection colors.")
+    text_edit.setPlainText(
+        "QTextEdit — rich text editor.\nSelect some text to see selection colors."
+    )
     plain_edit = QPlainTextEdit()
     plain_edit.setPlainText("QPlainTextEdit — plain text editor.")
     disabled_edit = QTextEdit()
@@ -507,7 +517,6 @@ def page_views() -> QWidget:
 
     table = QTableWidget(5, 4)
     table.setHorizontalHeaderLabels(["Scan", "Motor", "Points", "Status"])
-    table.setSortingEnabled(True)
     rows = [
         ("142", "samx", "101", "done"),
         ("143", "samy", "51", "done"),
@@ -518,6 +527,7 @@ def page_views() -> QWidget:
     for r, row in enumerate(rows):
         for c, value in enumerate(row):
             table.setItem(r, c, QTableWidgetItem(value))
+    table.setSortingEnabled(True)  # after filling, so rows stay intact
     table.selectRow(2)
     table.setFixedHeight(220)
 
@@ -622,7 +632,7 @@ def page_menus() -> QWidget:
     central = QLabel("Hover the menus above; right-click for a context menu.")
     central.setAlignment(Qt.AlignCenter)
     central.setContextMenuPolicy(Qt.ActionsContextMenu)
-    context_copy = central.addAction(_icon("content_copy"), "Copy")  # noqa: F841
+    central.addAction(_icon("content_copy"), "Copy")
     window.setCentralWidget(central)
 
     status = QStatusBar()
@@ -694,11 +704,38 @@ def page_text() -> QWidget:
 @gallery_page("Icons")
 def page_icons() -> QWidget:
     sample = [
-        "home", "settings", "search", "menu", "close", "add", "remove", "edit",
-        "delete", "save", "refresh", "check", "cancel", "info", "warning", "error",
-        "folder", "download", "upload", "visibility", "visibility_off", "star",
-        "favorite", "rocket_launch", "science", "bolt", "palette", "dark_mode",
-        "light_mode", "monitoring", "precision_manufacturing", "biotech",
+        "home",
+        "settings",
+        "search",
+        "menu",
+        "close",
+        "add",
+        "remove",
+        "edit",
+        "delete",
+        "save",
+        "refresh",
+        "check",
+        "cancel",
+        "info",
+        "warning",
+        "error",
+        "folder",
+        "download",
+        "upload",
+        "visibility",
+        "visibility_off",
+        "star",
+        "favorite",
+        "rocket_launch",
+        "science",
+        "bolt",
+        "palette",
+        "dark_mode",
+        "light_mode",
+        "monitoring",
+        "precision_manufacturing",
+        "biotech",
     ]
     host = QWidget()
     grid = QGridLayout(host)
