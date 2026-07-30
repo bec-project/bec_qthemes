@@ -135,15 +135,23 @@ class WidgetInspector(QWidget):
         inheritance_str = " → ".join(inheritance)
 
         states = ["<b><code>:hover</code></b>"]
-        states.append("<b><code>:enabled</code></b>" if widget.isEnabled() else "<b><code>:disabled</code></b>")
+        states.append(
+            "<b><code>:enabled</code></b>"
+            if widget.isEnabled()
+            else "<b><code>:disabled</code></b>"
+        )
         if widget.hasFocus():
             states.append("<b><code>:focus</code></b>")
         if hasattr(widget, "isCheckable") and widget.isCheckable():
-            states.append("<b><code>:checked</code></b>" if widget.isChecked() else "<code>:checked</code>")
+            states.append(
+                "<b><code>:checked</code></b>" if widget.isChecked() else "<code>:checked</code>"
+            )
         if isinstance(widget, (QPushButton, QToolButton)) and widget.isDown():
             states.append("<b><code>:pressed</code></b>")
         if isinstance(widget, QComboBox):
-            states.append("<b><code>:open</code></b>" if widget.view().isVisible() else "<code>:closed</code>")
+            states.append(
+                "<b><code>:open</code></b>" if widget.view().isVisible() else "<code>:closed</code>"
+            )
 
         selectors = [cls]
         if obj != "<no objectName>":

@@ -11,13 +11,8 @@ The implementation moved to focused modules:
 Import from those modules in new code.
 """
 
-from bec_qthemes._derive import (
-    DEFAULT_RADIUS,
-    DEFAULT_THEMES,
-    RADIUS_KEYS,
-    normalize_mapping,
-    normalize_mapping as _augment_mapping_with_derived,
-)
+from bec_qthemes._derive import DEFAULT_RADIUS, DEFAULT_THEMES, RADIUS_KEYS, normalize_mapping
+from bec_qthemes._derive import normalize_mapping as _augment_mapping_with_derived
 from bec_qthemes._palette import build_palette_from_mapping
 from bec_qthemes._render import render_qss
 from bec_qthemes._theme_io import (
