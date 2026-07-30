@@ -36,8 +36,8 @@ except ImportError:
 # ------------------------- Paths & defaults -------------------------
 
 SCRIPT_DIR = Path(__file__).parent
-THEMES_DIR = SCRIPT_DIR / "themes"
-QSS_DIR = SCRIPT_DIR / "qss"
+THEMES_DIR = SCRIPT_DIR.parent / "themes"
+QSS_DIR = SCRIPT_DIR.parent / "qss"
 THEME_QSS_PATH = QSS_DIR / "theme_base.qss"
 # Expose paths for external use
 QSS_PATH = THEME_QSS_PATH
