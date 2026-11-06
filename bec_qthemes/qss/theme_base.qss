@@ -130,6 +130,7 @@ QPushButton:default:hover,
 QPushButton:checked:hover { border-color: {{ PRIMARY_LIGHT }}; }
 QPushButton:default:pressed,
 QPushButton:checked:pressed { background: {{ PRIMARY_DARK }}; border-color: {{ PRIMARY_DARK }}; }
+QPushButton:default:disabled,
 QPushButton:checked:disabled {
   background: {{ DISABLED_BG }};
   color: {{ DISABLED_FG }};
