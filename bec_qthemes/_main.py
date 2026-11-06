@@ -65,12 +65,17 @@ def apply_mapping(
         target.setStyleSheet(f"{stylesheet}\n{additional_qss}" if additional_qss else stylesheet)
         return
 
-    # Expose the theme name for icon-cache segregation BEFORE rendering.
+    # Expose the theme name for icon-cache segregation BEFORE rendering. Rendering comes first:
+    # a broken template must leave the running theme fully intact.
+    previous_theme = app.property("theme")
     app.setProperty("theme", theme_name)
+    try:
+        stylesheet = render_qss(mapping, template)
+    except Exception:
+        app.setProperty("theme", previous_theme)
+        raise
 
     app.setPalette(build_palette_from_mapping(mapping))
-
-    stylesheet = render_qss(mapping, template)
     app.setStyleSheet(f"{stylesheet}\n{additional_qss}" if additional_qss else stylesheet)
 
     try:

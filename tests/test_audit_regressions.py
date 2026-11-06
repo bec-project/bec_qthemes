@@ -227,3 +227,14 @@ def test_tool_button_variants_show_focus(qapp, qtbot, variant, token):
     button.setFocusPolicy(Qt.StrongFocus)
     button.setProperty("variant", variant)
     assert _focused_edge_color(qapp, qtbot, button) == qapp.theme.color(token).name()
+
+
+def test_failed_render_leaves_the_running_theme_intact(qapp, tmp_path):
+    apply_theme("dark")
+    window_color = qapp.palette().color(QPalette.Window).name()
+    broken = tmp_path / "broken.qss"
+    broken.write_text("QWidget { color: {{ NOT_A_TOKEN }}; }")
+    with pytest.raises(ValueError):
+        apply_theme("light", qss_template_path=broken)
+    assert qapp.property("theme") == "dark"
+    assert qapp.palette().color(QPalette.Window).name() == window_color
