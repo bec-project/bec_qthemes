@@ -484,13 +484,27 @@ class ThemeWidget(QWidget):
         self.apply_theme()
 
     # ---------- actions ----------
+    def _user_theme_path(self, name: str) -> Path | None:
+        """Return the file for a new theme name, or None when it must not be written."""
+        if Path(name).name != name or name.startswith("."):
+            QMessageBox.warning(self, "Theme Name", f"'{name}' is not a valid theme name.")
+            return None
+        path = self.user_themes_dir / f"{name}.xml"
+        if path.exists():
+            answer = QMessageBox.question(self, "Theme Name", f"Replace the theme '{name}'?")
+            if answer != QMessageBox.Yes:
+                return None
+        return path
+
     def _new_theme(self):
         name, ok = QInputDialog.getText(self, "New Theme", "Theme name:")
         if not ok or not name.strip():
             return
         name = name.strip()
+        path = self._user_theme_path(name)
+        if path is None:
+            return
         mapping = dict(self._gather_vars())
-        path = self.user_themes_dir / f"{name}.xml"
         write_theme_xml(path, name, mapping)
         self._load_themes_into_combo()
         self._select_theme_path(path)
@@ -535,7 +549,9 @@ class ThemeWidget(QWidget):
         if not ok or not name.strip():
             return
         name = name.strip()
-        path = self.user_themes_dir / f"{name}.xml"
+        path = self._user_theme_path(name)
+        if path is None:
+            return
         try:
             write_theme_xml(path, name, self._gather_vars())
             self._load_themes_into_combo()

@@ -6,7 +6,7 @@ import pytest
 from qtpy.compat import isalive
 from qtpy.QtCore import QEvent
 from qtpy.QtGui import QColor, QPalette
-from qtpy.QtWidgets import QApplication, QPushButton
+from qtpy.QtWidgets import QApplication, QInputDialog, QMessageBox, QPushButton
 
 from bec_qthemes import apply_theme
 from bec_qthemes._main import _SIGNATURE_PROPERTY
@@ -58,6 +58,23 @@ def test_editor_file_watcher_goes_away_with_the_editor(qapp, qtbot, tmp_path):
     editor.deleteLater()
     qapp.sendPostedEvents(None, QEvent.DeferredDelete)
     assert not isalive(watcher)
+
+
+def test_editor_refuses_unsafe_names_and_asks_before_replacing(qapp, qtbot, tmp_path, monkeypatch):
+    themes = tmp_path / "themes"
+    editor = ThemeWidget(themes_dir=themes)
+    qtbot.addWidget(editor)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *_: None)
+
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("../outside", True))
+    editor._new_theme()
+    assert not (tmp_path / "outside.xml").exists()
+
+    (themes / "mine.xml").write_text("keep me")
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("mine", True))
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.No)
+    editor._new_theme()
+    assert (themes / "mine.xml").read_text() == "keep me"
 
 
 def test_editor_invalidates_apply_theme_guard(qapp, qtbot, tmp_path, tmp_cache):
