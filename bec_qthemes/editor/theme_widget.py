@@ -25,12 +25,7 @@ from qtpy.QtWidgets import (
     QWidget,
 )
 
-from bec_qthemes._derive import (
-    DEFAULT_RADIUS,
-    RADIUS_KEYS,
-    auto_derive_colors,
-    contrast_text_for,
-)
+from bec_qthemes._derive import DEFAULT_RADIUS, RADIUS_KEYS, auto_derive_colors, contrast_text_for
 from bec_qthemes._main import apply_mapping
 from bec_qthemes._theme_io import (
     QSS_PATH,

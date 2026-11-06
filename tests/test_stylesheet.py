@@ -1,7 +1,7 @@
 """How styled widgets look and behave once the stylesheet is applied."""
 
 import pytest
-from qtpy.QtCore import QRect
+from qtpy.QtCore import QRect, Qt
 from qtpy.QtWidgets import (
     QDateEdit,
     QPushButton,
@@ -86,3 +86,33 @@ def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
     assert tabs.tabBar().documentMode()
     assert table.alternatingRowColors()
     assert not table.showGrid()
+
+
+def _focused_edge_color(qapp, qtbot, widget):
+    qtbot.addWidget(widget)
+    widget.resize(120, 40)
+    widget.show()
+    qtbot.waitExposed(widget)
+    widget.setFocus()
+    qtbot.waitUntil(widget.hasFocus, timeout=1000)
+    qapp.processEvents()
+    image = widget.grab().toImage()
+    return image.pixelColor(0, image.height() // 2).name()
+
+
+@pytest.mark.parametrize(
+    "variant, token",
+    [
+        ("outline", "FOCUS_RING"),
+        ("ghost", "FOCUS_RING"),
+        ("primary", "FOCUS_RING_FILLED"),
+        ("danger", "DANGER_FOCUS"),
+        ("success", "SUCCESS_FOCUS"),
+    ],
+)
+def test_tool_button_variants_show_focus(qapp, qtbot, variant, token):
+    apply_theme("dark")
+    button = QToolButton()
+    button.setFocusPolicy(Qt.StrongFocus)
+    button.setProperty("variant", variant)
+    assert _focused_edge_color(qapp, qtbot, button) == qapp.theme.color(token).name()

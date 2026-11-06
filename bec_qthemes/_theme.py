@@ -5,9 +5,7 @@ import re
 from qtpy.QtCore import Property, QObject, Signal
 from qtpy.QtGui import QColor
 
-_RGBA_RE = re.compile(
-    r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+)\s*(%?)\s*)?\)"
-)
+_RGBA_RE = re.compile(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+)\s*(%?)\s*)?\)")
 
 ACCENT_COLORS = {
     "light": {
