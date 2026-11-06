@@ -106,3 +106,8 @@ black . --line-length=100 --skip-magic-trailing-comma
 isort . --line-length=100 --profile=black --multi-line=3 --trailing-comma
 ```
 
+## License
+
+BSD 3-Clause, see [LICENSE](LICENSE). The template engine is derived from
+[PyQtDarkTheme](https://github.com/5yutan5/PyQtDarkTheme) (MIT); its notice is kept in
+[THIRD-PARTY-LICENCES](THIRD-PARTY-LICENCES).
