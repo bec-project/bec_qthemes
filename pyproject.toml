@@ -17,10 +17,11 @@ dependencies = ["qtpy~=2.4", "bec_material_icons~=0.1"]
 
 [project.optional-dependencies]
 dev = [
-    "black~=24.0",
-    "isort~=5.13, >=5.13.2",
+    "black>=26,<27",
+    "isort>=5.13, <10.0",
     "coverage~=7.0",
-    "pylint~=3.0",
+    "pyqtgraph>=0.13",
+    "PySide6>=6.8",
     "pytest~=8.0",
     "pytest-random-order~=1.1",
     "pytest-qt~=4.4",
