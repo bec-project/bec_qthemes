@@ -40,6 +40,65 @@ def _file_fingerprint(path: Path) -> str:
         return ""
 
 
+def apply_mapping(
+    theme_name: str,
+    mapping: dict[str, str],
+    template: str,
+    additional_qss: str = "",
+    target: QWidget | QApplication | None = None,
+) -> None:
+    """Apply an already loaded theme mapping to an application or widget.
+
+    A widget target gets only the stylesheet: the global theme (palette, ``app.theme``, the
+    ``theme`` application property, pyqtgraph) stays untouched.
+
+    Args:
+        theme_name: Name reported through ``app.theme``.
+        mapping: Theme tokens; missing tokens are derived.
+        template: QSS template text.
+        additional_qss: Extra QSS appended to the rendered stylesheet.
+        target: Where to apply the stylesheet. ``None`` applies application-wide.
+
+    Raises:
+        RuntimeError: If no QApplication instance exists.
+        ValueError: If placeholders are unresolved.
+    """
+    app = QApplication.instance()
+    if not app:
+        raise RuntimeError("QApplication instance not found. Please create a QApplication first.")
+
+    mapping = normalize_mapping(mapping)
+
+    if target is not None and not isinstance(target, QApplication):
+        stylesheet = render_qss(mapping, template)
+        target.setStyleSheet(f"{stylesheet}\n{additional_qss}" if additional_qss else stylesheet)
+        return
+
+    # Expose the theme name for icon-cache segregation BEFORE rendering.
+    app.setProperty("theme", theme_name)
+
+    app.setPalette(build_palette_from_mapping(mapping))
+
+    stylesheet = render_qss(mapping, template)
+    app.setStyleSheet(f"{stylesheet}\n{additional_qss}" if additional_qss else stylesheet)
+
+    try:
+        apply_pyqtgraph_theme(mapping)
+    except Exception:
+        # Never let plot-widget teardown races break theming.
+        logger.warning("pyqtgraph theme sync failed", exc_info=True)
+
+    # Maintain the app.theme object consumers connect to (theme_changed signal).
+    current = getattr(app, "theme", None)
+    if isinstance(current, Theme):
+        current.change_theme(theme_name, mapping)
+    else:
+        app.theme = Theme(theme_name, mapping, parent=app)
+
+    # Any previous apply_theme() signature no longer describes what is on screen.
+    app.setProperty(_SIGNATURE_PROPERTY, None)
+
+
 def apply_theme(
     theme: str | Path,
     additional_qss: str = "",
@@ -67,7 +126,6 @@ def apply_theme(
 
     if qss_template_path is None:
         qss_template_path = QSS_PATH
-
     theme_path = _resolve_theme_path(theme)
 
     # Skip redundant application-wide re-application of the identical theme
@@ -90,42 +148,10 @@ def apply_theme(
         return
 
     theme_name, mapping = read_theme_xml(theme_path)
-    mapping = normalize_mapping(mapping)
-
-    if not app_wide:
-        # Widget-scoped apply: style only the target, leave the global theme
-        # (palette, app.theme, 'theme' property, pyqtgraph) untouched.
-        template = Path(qss_template_path).read_text(encoding="utf-8")
-        stylesheet = render_qss(mapping, template)
-        if additional_qss:
-            stylesheet += f"\n{additional_qss}"
-        target.setStyleSheet(stylesheet)
-        return
-
-    # Expose the theme name for icon-cache segregation BEFORE rendering.
-    app.setProperty("theme", theme_name)
-
-    app.setPalette(build_palette_from_mapping(mapping))
-
     template = Path(qss_template_path).read_text(encoding="utf-8")
-    stylesheet = render_qss(mapping, template)
-    if additional_qss:
-        stylesheet += f"\n{additional_qss}"
-    app.setStyleSheet(stylesheet)
-
-    try:
-        apply_pyqtgraph_theme(mapping)
-    except Exception:
-        # Never let plot-widget teardown races break theming.
-        logger.warning("pyqtgraph theme sync failed", exc_info=True)
-
-    # Maintain the app.theme object consumers connect to (theme_changed signal).
-    current = getattr(app, "theme", None)
-    if isinstance(current, Theme):
-        current.change_theme(theme_name, mapping)
-    else:
-        app.theme = Theme(theme_name, mapping, parent=app)
+    apply_mapping(theme_name, mapping, template, additional_qss, target)
 
     # Record the completed application last, so a failure above never leaves a
     # stale guard that would silently skip the retry.
-    app.setProperty(_SIGNATURE_PROPERTY, signature)
+    if app_wide:
+        app.setProperty(_SIGNATURE_PROPERTY, signature)
