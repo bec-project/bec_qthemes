@@ -1,6 +1,10 @@
 """The live theme editor."""
 
+from pathlib import Path
+
 import pytest
+from qtpy.QtGui import QColor, QPalette
+from qtpy.QtWidgets import QApplication, QPushButton
 
 from bec_qthemes import apply_theme
 from bec_qthemes._main import _SIGNATURE_PROPERTY
@@ -13,6 +17,35 @@ def _reset_applied_state(qapp, tmp_cache):
     yield
     qapp.setProperty(_SIGNATURE_PROPERTY, None)
     qapp.setStyleSheet("")
+
+
+def test_editor_changes_notify_theme_consumers(qapp, qtbot, tmp_path):
+    apply_theme("dark")
+    editor = ThemeWidget(themes_dir=Path(tmp_path))
+    qtbot.addWidget(editor)
+    editor.attach(target=None)
+    primary = "#ff00ff"
+    editor._set_var_value("PRIMARY", primary)
+    with qtbot.waitSignal(qapp.theme.theme_changed, timeout=1000):
+        editor.apply_theme()
+    assert qapp.theme.color("PRIMARY") == QColor(primary)
+    apply_theme("dark")
+    assert qapp.theme.color("PRIMARY") != QColor(primary)
+
+
+def test_editor_widget_target_leaves_global_theme_alone(qapp, qtbot, tmp_path):
+    apply_theme("dark")
+    palette_before = QApplication.palette().color(QPalette.Window).name()
+    target = QPushButton()
+    qtbot.addWidget(target)
+    editor = ThemeWidget(themes_dir=Path(tmp_path))
+    qtbot.addWidget(editor)
+    editor.attach(target=target)
+    index = editor.theme_combo.findText("light")
+    editor.theme_combo.setCurrentIndex(index)
+    assert target.styleSheet()
+    assert QApplication.palette().color(QPalette.Window).name() == palette_before
+    assert qapp.theme.theme == "dark"
 
 
 def test_editor_invalidates_apply_theme_guard(qapp, qtbot, tmp_path, tmp_cache):
