@@ -1,4 +1,7 @@
+import pytest
+
 from bec_qthemes import clear_svg_cache, material_icon
+from bec_qthemes._template import filter as template_filter
 from bec_qthemes._template.filter import _PATH_MEMO, material_icon_path, material_icon_url
 
 
@@ -53,3 +56,19 @@ def test_clear_svg_cache_specific_theme(qapp, tmp_cache):
     assert not (tmp_cache / "alpha").exists()
     assert (tmp_cache / "beta").exists()
     qapp.setProperty("theme", previous)
+
+
+def test_icon_files_are_written_atomically(tmp_path, monkeypatch):
+    target = tmp_path / "sub" / "icon.svg"
+    template_filter._write_atomic(target, "<svg/>")
+    assert target.read_text() == "<svg/>"
+    assert [path.name for path in target.parent.iterdir()] == ["icon.svg"]
+
+    def fail(*_):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(template_filter.os, "replace", fail)
+    with pytest.raises(OSError):
+        template_filter._write_atomic(target, "<svg>new</svg>")
+    assert target.read_text() == "<svg/>"
+    assert [path.name for path in target.parent.iterdir()] == ["icon.svg"]
