@@ -65,6 +65,10 @@ def test_icon_files_are_written_atomically(tmp_path, monkeypatch):
     assert [path.name for path in target.parent.iterdir()] == ["icon.svg"]
 
 
+def test_bad_rotate_argument_returns_empty_url():
+    assert template_filter.material_icon_url("home", rotate="x") == ""
+
+
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
     apply_theme("dark")
     tabs = QTabWidget()
