@@ -43,6 +43,7 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
 
     palette = QPalette()
     placeholder_role = getattr(QPalette, "PlaceholderText", None)
+    accent_role = getattr(QPalette, "Accent", None)  # Qt >= 6.6
 
     common_roles = {
         QPalette.Window: bg,
@@ -70,6 +71,8 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
             palette.setColor(group, role, color)
         if placeholder_role is not None:
             palette.setColor(group, placeholder_role, mix(fg, base, 0.55))
+        if accent_role is not None:
+            palette.setColor(group, accent_role, primary)
 
     # Disabled — keep surfaces, dim text & selection
     dim_fg = mix(fg, base, 0.45)
@@ -85,5 +88,7 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
         palette.setColor(QPalette.Disabled, role, color)
     if placeholder_role is not None:
         palette.setColor(QPalette.Disabled, placeholder_role, mix(fg, base, 0.7))
+    if accent_role is not None:
+        palette.setColor(QPalette.Disabled, accent_role, disabled_overrides[QPalette.Highlight])
 
     return palette
