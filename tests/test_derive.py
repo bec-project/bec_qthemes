@@ -74,10 +74,10 @@ def test_normalize_dark_light_detection():
     assert is_dark(QColor("#101010")) and not is_dark(QColor("#fafafa"))
 
 
-def test_hover_bg_is_translucent_primary():
-    result = normalize_mapping({"BG": "#1e1f22", "PRIMARY": "#6089ef"})
-    assert result["HOVER_BG"].startswith("rgba(96, 137, 239")
-    assert result["HOVER_BG"].endswith("%)")
+def test_hover_bg_is_a_translucent_neutral_layer():
+    result = normalize_mapping({"BG": "#1e1f22", "FG": "#dfe1e5", "PRIMARY": "#6089ef"})
+    assert result["HOVER_BG"].startswith("rgba(223, 225, 229")
+    assert result["PRESSED_BG"].startswith("rgba(223, 225, 229")
 
 
 def test_auto_derive_scales_with_contrast_factor():

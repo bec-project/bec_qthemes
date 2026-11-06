@@ -65,6 +65,13 @@ def test_time_edit_shows_spin_arrows_not_a_calendar(qapp, qtbot):
 
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
+def test_primary_text_contrast_has_headroom_for_antialiasing(theme):
+    _, mapping = read_theme_xml(THEMES_PATH / f"{theme}.xml")
+    mapping = normalize_mapping(mapping)
+    assert contrast_ratio(QColor(mapping["PRIMARY"]), QColor(mapping["ON_PRIMARY"])) >= 4.7
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
 def test_disabled_controls_stand_out_from_the_page(theme):
     _, mapping = read_theme_xml(THEMES_PATH / f"{theme}.xml")
     mapping = normalize_mapping(mapping)
