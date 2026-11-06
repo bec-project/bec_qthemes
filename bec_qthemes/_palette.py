@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from qtpy.QtGui import QPalette
 
-from bec_qthemes._derive import is_dark, mix, qcolor
+from bec_qthemes._derive import ensure_contrast, is_dark, mix, qcolor
 
 
 def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
@@ -41,6 +41,8 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
     darkline = separator.darker(120)
     shadow = separator.darker(150)
 
+    link = ensure_contrast(primary, base)
+
     palette = QPalette()
     placeholder_role = getattr(QPalette, "PlaceholderText", None)
     accent_role = getattr(QPalette, "Accent", None)  # Qt >= 6.6
@@ -56,8 +58,8 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
         QPalette.BrightText: on_primary,
         QPalette.ToolTipBase: card,
         QPalette.ToolTipText: fg,
-        QPalette.Link: primary,
-        QPalette.LinkVisited: primary,
+        QPalette.Link: link,
+        QPalette.LinkVisited: link,
         QPalette.Highlight: primary,
         QPalette.HighlightedText: on_primary,
         QPalette.Mid: header_bg,

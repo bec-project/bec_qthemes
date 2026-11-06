@@ -9,6 +9,7 @@ from qtpy.QtGui import QColor, QPalette
 from qtpy.QtWidgets import QApplication, QPushButton, QTableWidget, QTabWidget, QToolButton, QWidget
 
 from bec_qthemes import apply_theme
+from bec_qthemes._derive import contrast_ratio
 from bec_qthemes._template import filter as template_filter
 from bec_qthemes._theme import parse_color
 from bec_qthemes._theme_io import THEMES_PATH
@@ -154,6 +155,14 @@ def test_changing_a_returned_color_does_not_change_the_theme(qapp):
     assert theme.color("FG").alpha() == 255
     assert theme.accent_colors.success.alpha() == 255
     assert theme.color("PRIMARY").alpha() == 255
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_link_text_is_readable(qapp, theme):
+    apply_theme(theme)
+    palette = qapp.palette()
+    assert contrast_ratio(palette.color(QPalette.Link), palette.color(QPalette.Base)) >= 4.5
+    apply_theme("dark")
 
 
 @pytest.mark.parametrize(
