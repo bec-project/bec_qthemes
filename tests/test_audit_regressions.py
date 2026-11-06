@@ -6,7 +6,15 @@ import pytest
 from qtpy.compat import isalive
 from qtpy.QtCore import QEvent, Qt
 from qtpy.QtGui import QColor, QPalette
-from qtpy.QtWidgets import QApplication, QPushButton, QTableWidget, QTabWidget, QToolButton, QWidget
+from qtpy.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QPushButton,
+    QTableWidget,
+    QTabWidget,
+    QToolButton,
+    QWidget,
+)
 
 from bec_qthemes import apply_theme
 from bec_qthemes._derive import contrast_ratio
@@ -182,6 +190,25 @@ def test_accent_text_is_readable(qapp, theme, accent):
     for surface in ("BG", "CARD_BG"):
         assert contrast_ratio(colors.color(accent), colors.color(surface)) >= 4.5
     apply_theme("dark")
+
+
+def _focused_edge_color(qapp, qtbot, widget):
+    qtbot.addWidget(widget)
+    widget.resize(120, 40)
+    widget.show()
+    qtbot.waitExposed(widget)
+    widget.setFocus()
+    qtbot.waitUntil(widget.hasFocus, timeout=1000)
+    qapp.processEvents()
+    image = widget.grab().toImage()
+    return image.pixelColor(0, image.height() // 2).name()
+
+
+def test_read_only_fields_show_the_focus_ring(qapp, qtbot):
+    apply_theme("dark")
+    edit = QLineEdit("value")
+    edit.setReadOnly(True)
+    assert _focused_edge_color(qapp, qtbot, edit) == qapp.theme.color("FOCUS_RING").name()
 
 
 @pytest.mark.parametrize(

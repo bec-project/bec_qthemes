@@ -530,6 +530,9 @@ QLineEdit[readOnly="true"] {
   border-color: {{ BORDER }};
 }
 
+QLineEdit:read-only:focus,
+QLineEdit[readOnly="true"]:focus { border-color: {{ FOCUS_RING }}; }
+
 QLineEdit[clearButtonEnabled="true"] { padding-right: 26px; }
 QLineEdit[clearButtonEnabled="true"]:focus { padding-right: 25px; }
 QLineEdit::clear-button {
@@ -580,6 +583,11 @@ QPlainTextEdit[readOnly="true"], QTextEdit[readOnly="true"] {
   color: {{ FG }};
   border: 1px solid {{ BORDER }};
   padding: 4px 6px;
+}
+QPlainTextEdit:read-only:focus, QTextEdit:read-only:focus,
+QPlainTextEdit[readOnly="true"]:focus, QTextEdit[readOnly="true"]:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 3px 5px;
 }
 QPlainTextEdit[state="error"], QTextEdit[state="error"]     { border-color: {{ ACCENT_EMERGENCY }}; }
 QPlainTextEdit[state="warning"], QTextEdit[state="warning"] { border-color: {{ ACCENT_WARNING }}; }
@@ -633,6 +641,9 @@ QAbstractSpinBox[readOnly="true"] {
   color: {{ FG }};
   border-color: {{ BORDER }};
 }
+
+QAbstractSpinBox:read-only:focus,
+QAbstractSpinBox[readOnly="true"]:focus { border-color: {{ FOCUS_RING }}; }
 
 QAbstractSpinBox::up-button,
 QAbstractSpinBox::down-button {
