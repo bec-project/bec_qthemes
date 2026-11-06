@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from bec_qthemes import clear_svg_cache, material_icon
@@ -76,3 +78,19 @@ def test_icon_files_are_written_atomically(tmp_path, monkeypatch):
 
 def test_bad_rotate_argument_returns_empty_url():
     assert template_filter.material_icon_url("home", rotate="x") == ""
+
+
+def test_icons_survive_an_unwritable_cache(tmp_path, tmp_cache, monkeypatch):
+    real_write = template_filter._write_atomic
+    fallback = tmp_path / "fallback"
+
+    def write(path, text):
+        if fallback not in path.parents:
+            raise PermissionError("read-only file system")
+        real_write(path, text)
+
+    monkeypatch.setattr(template_filter, "_write_atomic", write)
+    monkeypatch.setattr(template_filter, "_fallback_cache_dir", lambda: fallback, raising=False)
+    url = template_filter.material_icon_url("home", color="#ff0000")
+    assert url.startswith(f"url({fallback}")
+    assert Path(url[4:-1]).is_file()

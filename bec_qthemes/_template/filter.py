@@ -33,6 +33,11 @@ def _get_theme_cache_key() -> str:
     return "default"
 
 
+def _fallback_cache_dir() -> Path:
+    """Per-user temporary directory for icons when the configured cache cannot be written."""
+    return Path(tempfile.gettempdir()) / f"bec_qthemes_{os.getuid()}"
+
+
 def _write_atomic(path: Path, text: str) -> None:
     """Write ``text`` so that concurrent readers never see a partial file.
 
@@ -100,7 +105,13 @@ def material_icon_url(icon_name: str | int | float, **kwargs) -> str:
                 rotate=rotate,
                 filled=filled,
             )
-            _write_atomic(file_path, svg)
+            try:
+                _write_atomic(file_path, svg)
+            except OSError:
+                # Read-only or full cache location: icons must not vanish from the GUI.
+                _logger.warning("Icon cache %s is not writable, using a temporary one", cache_dir)
+                file_path = _fallback_cache_dir() / theme_key / filename
+                _write_atomic(file_path, svg)
         path_str = file_path.as_posix()
         _PATH_MEMO[memo_key] = path_str
         return f"url({path_str})"
