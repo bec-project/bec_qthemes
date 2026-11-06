@@ -3,7 +3,8 @@
 from pathlib import Path
 
 import pytest
-from qtpy.QtCore import Qt
+from qtpy.compat import isalive
+from qtpy.QtCore import QEvent, Qt
 from qtpy.QtGui import QColor, QPalette
 from qtpy.QtWidgets import QApplication, QPushButton, QTableWidget, QTabWidget, QToolButton, QWidget
 
@@ -132,6 +133,16 @@ def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
     assert tabs.tabBar().documentMode()
     assert table.alternatingRowColors()
     assert not table.showGrid()
+
+
+def test_editor_file_watcher_goes_away_with_the_editor(qapp, qtbot, tmp_path):
+    """A watcher outliving the editor fired into its deleted debounce timer."""
+    editor = ThemeWidget(themes_dir=Path(tmp_path))
+    watcher = editor._watcher
+    assert watcher.parent() is editor
+    editor.deleteLater()
+    qapp.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert not isalive(watcher)
 
 
 @pytest.mark.parametrize(
