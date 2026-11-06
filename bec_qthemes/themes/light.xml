@@ -15,7 +15,7 @@
   <color name="SEPARATOR">#e2e5ec</color>
   <color name="ACCENT_DEFAULT">#0a60ff</color>
   <color name="ACCENT_HIGHLIGHT">#B53565</color>
-  <color name="ACCENT_WARNING">#b97e00</color>
+  <color name="ACCENT_WARNING">#9a6700</color>
   <color name="ACCENT_EMERGENCY">#CC181E</color>
   <color name="ACCENT_SUCCESS">#1f7a63</color>
   <color name="RADIUS_SMALL">6px</color>
