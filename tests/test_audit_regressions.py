@@ -8,7 +8,9 @@ from qtpy.QtCore import QEvent, Qt
 from qtpy.QtGui import QColor, QPalette
 from qtpy.QtWidgets import (
     QApplication,
+    QInputDialog,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTabWidget,
@@ -254,3 +256,20 @@ def test_icons_survive_an_unwritable_cache(tmp_path, tmp_cache, monkeypatch):
     url = template_filter.material_icon_url("home", color="#ff0000")
     assert url.startswith(f"url({fallback}")
     assert Path(url[4:-1]).is_file()
+
+
+def test_editor_refuses_unsafe_names_and_asks_before_replacing(qapp, qtbot, tmp_path, monkeypatch):
+    themes = tmp_path / "themes"
+    editor = ThemeWidget(themes_dir=themes)
+    qtbot.addWidget(editor)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *_: None)
+
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("../outside", True))
+    editor._new_theme()
+    assert not (tmp_path / "outside.xml").exists()
+
+    (themes / "mine.xml").write_text("keep me")
+    monkeypatch.setattr(QInputDialog, "getText", lambda *_, **__: ("mine", True))
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.No)
+    editor._new_theme()
+    assert (themes / "mine.xml").read_text() == "keep me"
