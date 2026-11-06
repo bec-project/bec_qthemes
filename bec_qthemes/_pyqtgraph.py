@@ -31,46 +31,49 @@ def apply_pyqtgraph_theme(mapping: dict[str, str]) -> None:
     # individually guarded: live UIs can tear down plots concurrently
     # (RuntimeError "Internal C++ object already deleted"), and one dying
     # widget must not abort restyling the rest.
-    graphic_layouts = [
-        child
-        for top in app.topLevelWidgets()
-        for child in top.findChildren(pg.GraphicsLayoutWidget)
-    ]
-    items = []
-    for layout_widget in graphic_layouts:
-        try:
-            layout_widget.setBackground(background_color)
-            if getattr(layout_widget, "ci", None) is not None:
-                items.extend(layout_widget.ci.items.keys())
-        except RuntimeError:
-            continue
-
     axis_pen = pg.mkPen(color=axis_color)
     text_pen = pg.mkPen(color=label_color)
-    for plot_item in (item for item in items if isinstance(item, pg.PlotItem)):
+    for view in _graphics_views(app, pg):
         try:
-            for name in ("left", "right", "top", "bottom"):
-                axis = plot_item.getAxis(name)
-                if axis is None:
-                    continue
-                axis.setPen(axis_pen)
-                axis.setTextPen(text_pen)
-                if axis.labelText:
-                    axis.setLabel(color=label_color)
-            title_label = plot_item.titleLabel
-            if title_label is not None and title_label.text:
-                title_label.setText(title_label.text, color=label_color)
-            legend = getattr(plot_item, "legend", None)
-            if legend is not None:
-                legend.setLabelTextColor(label_color)
-                for _, label in getattr(legend, "items", []):
-                    label.setText(label.text, color=label_color)
-        except RuntimeError:
+            view.setBackground(background_color)
+            items = view.scene().items()
+        except (AttributeError, RuntimeError):
             continue
+        for item in items:
+            try:
+                if isinstance(item, pg.PlotItem):
+                    _restyle_plot_item(item, axis_pen, text_pen, label_color)
+                elif isinstance(item, pg.HistogramLUTItem):
+                    item.axis.setPen(axis_pen)
+                    item.axis.setTextPen(text_pen)
+            except RuntimeError:
+                continue
 
-    for histogram in (item for item in items if isinstance(item, pg.HistogramLUTItem)):
-        try:
-            histogram.axis.setPen(axis_pen)
-            histogram.axis.setTextPen(text_pen)
-        except RuntimeError:
+
+def _graphics_views(app, pg) -> list:
+    """Return all pyqtgraph views: plain PlotWidgets as well as GraphicsLayoutWidgets."""
+    views = []
+    for top in app.topLevelWidgets():
+        if isinstance(top, pg.GraphicsView):
+            views.append(top)
+        views.extend(top.findChildren(pg.GraphicsView))
+    return views
+
+
+def _restyle_plot_item(plot_item, axis_pen, text_pen, label_color: str) -> None:
+    for name in ("left", "right", "top", "bottom"):
+        axis = plot_item.getAxis(name)
+        if axis is None:
             continue
+        axis.setPen(axis_pen)
+        axis.setTextPen(text_pen)
+        if axis.labelText:
+            axis.setLabel(color=label_color)
+    title_label = plot_item.titleLabel
+    if title_label is not None and title_label.text:
+        title_label.setText(title_label.text, color=label_color)
+    legend = getattr(plot_item, "legend", None)
+    if legend is not None:
+        legend.setLabelTextColor(label_color)
+        for _, label in getattr(legend, "items", []):
+            label.setText(label.text, color=label_color)

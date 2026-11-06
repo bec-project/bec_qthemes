@@ -24,6 +24,20 @@ def test_parse_color_understands_qss_alpha(text, alpha):
     assert abs(color.alpha() - alpha) <= 1
 
 
+def test_plain_plot_widget_follows_theme_switch(qapp, qtbot):
+    pg = pytest.importorskip("pyqtgraph")
+    apply_theme("dark")
+    widget = pg.PlotWidget()
+    qtbot.addWidget(widget)
+    widget.setTitle("title")
+    widget.show()
+    apply_theme("light")
+    assert widget.backgroundBrush().color().name() == pg.getConfigOption("background")
+    assert widget.getAxis("left").pen().color().name() == qapp.theme.color("PLOT_AXIS").name()
+    apply_theme("dark")
+    assert widget.backgroundBrush().color().name() == pg.getConfigOption("background")
+
+
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
     apply_theme("dark")
     tabs = QTabWidget()
