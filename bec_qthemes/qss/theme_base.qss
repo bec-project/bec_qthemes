@@ -1282,7 +1282,7 @@ QToolBox::tab {
   color: {{ FG }};
   border: 1px solid {{ BORDER }};
   border-radius: {{ RADIUS_SMALL }};
-  padding: 6px 15px;
+  padding: 1px 12px;
   font-weight: 600;
 }
 QToolBox::tab:hover { background: {{ BUTTON_HOVER_BG }}; }
