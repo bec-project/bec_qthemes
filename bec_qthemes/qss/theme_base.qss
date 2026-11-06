@@ -6,11 +6,15 @@
      "name" | material_icon_url(...)         cached material-icon SVG url
 
    Interaction model (consistent across all widgets):
-     hover    -> translucent primary overlay HOVER_BG, text keeps FG
-     focus    -> border PRIMARY
-     pressed  -> PRESSED_BG overlay, or solid PRIMARY_DARK on filled controls
+     hover    -> neutral overlay HOVER_BG, or one lighter step on filled and
+                 opaque controls; fields only strengthen their outline
+     pressed  -> neutral overlay PRESSED_BG, or one darker step on filled
+                 controls; the text color never flips
+     focus    -> 2px ring FOCUS_RING. The padding shrinks by the extra pixel,
+                 so nothing moves when the ring appears
+     toggled  -> tint TOGGLE_BG on tool buttons, solid PRIMARY on push buttons
      selected -> solid PRIMARY with ON_PRIMARY text
-     disabled -> DISABLED_FG / DISABLED_BG / DISABLED_BORDER
+     disabled -> DISABLED_FG / DISABLED_BG / DISABLED_BORDER, on every variant
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
@@ -45,7 +49,7 @@ QSizeGrip {
 QToolTip {
   background-color: {{ CARD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   padding: 4px 8px;
 }
 
@@ -54,7 +58,8 @@ QMainWindow::separator {
   width: 2px;
   height: 2px;
 }
-QMainWindow::separator:hover { background: {{ PRIMARY }}; }
+QMainWindow::separator:hover { background: {{ SPLITTER_HOVER }}; }
+QMainWindow::separator:pressed { background: {{ PRIMARY }}; }
 
 /* ---------------------------------------------------------------------
    Menus
@@ -62,7 +67,7 @@ QMainWindow::separator:hover { background: {{ PRIMARY }}; }
 QMenu {
   background-color: {{ CARD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_MEDIUM }};
   padding: 4px;
 }
@@ -71,8 +76,8 @@ QMenu::item {
   padding: 5px 24px 5px 8px;
   border-radius: {{ RADIUS_SMALL }};
 }
-QMenu::item:selected { background: {{ HOVER_BG }}; }
-QMenu::item:disabled { color: {{ DISABLED_FG }}; }
+QMenu::item:selected { background: {{ PRIMARY }}; color: {{ ON_PRIMARY }}; }
+QMenu::item:disabled { color: {{ DISABLED_FG }}; background: transparent; }
 QMenu::separator {
   height: 1px;
   background: {{ BORDER }};
@@ -84,81 +89,88 @@ QMenu::right-arrow {
   width: 14px;
   height: 14px;
 }
+QMenu::right-arrow:selected {
+  image: {{ "chevron_right" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
+}
 QMenu::indicator {
   width: 16px;
   height: 16px;
   margin-left: 4px;
 }
 QMenu::indicator:checked {
-  image: {{ "check" | material_icon_url(size="14,14", color=PRIMARY) }};
+  image: {{ "check" | material_icon_url(size="14,14", color=FG) }};
+}
+QMenu::indicator:checked:selected {
+  image: {{ "check" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
 }
 
 /* ---------------------------------------------------------------------
    QPushButton
    --------------------------------------------------------------------- */
 QPushButton {
-  background: {{ FIELD_BG }};
+  background: {{ BUTTON_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
   padding: 4px 10px;
 }
 QPushButton:hover {
-  background: {{ HOVER_BG }};
-  border-color: {{ PRIMARY_LIGHT }};
+  background: {{ BUTTON_HOVER_BG }};
+  border-color: {{ BORDER_STRONG }};
 }
-QPushButton:focus { border-color: {{ PRIMARY }}; }
 QPushButton:pressed {
-  background: {{ PRIMARY_DARK }};
-  border-color: {{ PRIMARY_DARK }};
-  color: {{ ON_PRIMARY }};
+  background: {{ BUTTON_PRESSED_BG }};
+  border-color: {{ BORDER_STRONG }};
 }
-QPushButton:disabled {
-  color: {{ DISABLED_FG }};
-  background: {{ DISABLED_BG }};
-  border-color: {{ DISABLED_BORDER }};
+QPushButton:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 3px 9px;
 }
 
-/* Filled states: default and toggled use PRIMARY */
+/* Filled: default, toggled and primary */
 QPushButton:default,
-QPushButton:checked {
-  background: {{ PRIMARY }};
-  color: {{ ON_PRIMARY }};
-  border: 1px solid {{ PRIMARY }};
-}
-QPushButton:default:hover,
-QPushButton:checked:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QPushButton:default:pressed,
-QPushButton:checked:pressed { background: {{ PRIMARY_DARK }}; border-color: {{ PRIMARY_DARK }}; }
-QPushButton:default:disabled,
-QPushButton:checked:disabled {
-  background: {{ DISABLED_BG }};
-  color: {{ DISABLED_FG }};
-  border-color: {{ DISABLED_BORDER }};
-}
-
-/* Variants via dynamic property `variant` */
+QPushButton:checked,
 QPushButton[variant="primary"] {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
   border: 1px solid {{ PRIMARY }};
 }
-QPushButton[variant="primary"]:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QPushButton[variant="primary"]:pressed { background: {{ PRIMARY_DARK }}; }
+QPushButton:default:hover,
+QPushButton:checked:hover,
+QPushButton[variant="primary"]:hover {
+  background: {{ PRIMARY_HOVER }};
+  border-color: {{ PRIMARY_HOVER }};
+}
+QPushButton:default:pressed,
+QPushButton:checked:pressed,
+QPushButton[variant="primary"]:pressed {
+  background: {{ PRIMARY_PRESSED }};
+  border-color: {{ PRIMARY_PRESSED }};
+}
+QPushButton:default:focus,
+QPushButton:checked:focus,
+QPushButton[variant="primary"]:focus {
+  border: 2px solid {{ FOCUS_RING_FILLED }};
+  padding: 3px 9px;
+}
 
+/* Variants via dynamic property `variant` */
 QPushButton[variant="outline"] {
   background: transparent;
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
 }
 QPushButton[variant="outline"]:hover {
   background: {{ HOVER_BG }};
-  border-color: {{ PRIMARY_LIGHT }};
+  border-color: {{ BORDER_STRONG }};
 }
 QPushButton[variant="outline"]:pressed {
-  background: {{ PRIMARY_DARK }};
-  border-color: {{ PRIMARY_DARK }};
-  color: {{ ON_PRIMARY }};
+  background: {{ PRESSED_BG }};
+  border-color: {{ BORDER_STRONG }};
+}
+QPushButton[variant="outline"]:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 3px 9px;
 }
 
 QPushButton[variant="ghost"] {
@@ -166,8 +178,12 @@ QPushButton[variant="ghost"] {
   color: {{ FG }};
   border: 1px solid transparent;
 }
-QPushButton[variant="ghost"]:hover { background: {{ HOVER_BG }}; }
-QPushButton[variant="ghost"]:pressed { background: {{ PRESSED_BG }}; }
+QPushButton[variant="ghost"]:hover { background: {{ HOVER_BG }}; border-color: transparent; }
+QPushButton[variant="ghost"]:pressed { background: {{ PRESSED_BG }}; border-color: transparent; }
+QPushButton[variant="ghost"]:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 3px 9px;
+}
 
 QPushButton[variant="title"] {
   font-weight: bold;
@@ -179,23 +195,46 @@ QPushButton[variant="title"] {
   color: {{ FG }};
   icon-size: 20px 20px;
 }
-QPushButton[variant="title"]:hover { color: {{ PRIMARY_LIGHT }}; }
+QPushButton[variant="title"]:hover,
+QPushButton[variant="title"]:pressed { background: transparent; color: {{ PRIMARY_LIGHT }}; }
+QPushButton[variant="title"]:focus { border: none; padding: 0; color: {{ PRIMARY_LIGHT }}; }
 
 /* Semantic variants using accents */
 QPushButton[variant="danger"] {
-  background: {{ ACCENT_EMERGENCY }};
-  color: {{ ON_EMERGENCY }};
-  border: 1px solid {{ ACCENT_EMERGENCY }};
+  background: {{ DANGER_BG }};
+  color: {{ ON_DANGER_BG }};
+  border: 1px solid {{ DANGER_BG }};
 }
-QPushButton[variant="danger"]:pressed,
-QPushButton[variant="danger"]:hover { border-color: {{ FG }}; }
+QPushButton[variant="danger"]:hover {
+  background: {{ DANGER_HOVER }};
+  border-color: {{ DANGER_HOVER }};
+}
+QPushButton[variant="danger"]:pressed {
+  background: {{ DANGER_PRESSED }};
+  border-color: {{ DANGER_PRESSED }};
+}
+QPushButton[variant="danger"]:focus {
+  border: 2px solid {{ DANGER_FOCUS }};
+  padding: 3px 9px;
+}
 QPushButton[variant="success"] {
-  background: {{ ACCENT_SUCCESS }};
-  color: {{ ON_SUCCESS }};
-  border: 1px solid {{ ACCENT_SUCCESS }};
+  background: {{ SUCCESS_BG }};
+  color: {{ ON_SUCCESS_BG }};
+  border: 1px solid {{ SUCCESS_BG }};
 }
-QPushButton[variant="success"]:pressed,
-QPushButton[variant="success"]:hover { border-color: {{ FG }}; }
+QPushButton[variant="success"]:hover {
+  background: {{ SUCCESS_HOVER }};
+  border-color: {{ SUCCESS_HOVER }};
+}
+QPushButton[variant="success"]:pressed {
+  background: {{ SUCCESS_PRESSED }};
+  border-color: {{ SUCCESS_PRESSED }};
+}
+QPushButton[variant="success"]:focus {
+  border: 2px solid {{ SUCCESS_FOCUS }};
+  padding: 3px 9px;
+}
+
 /* Checked state must survive the variant rules above (equal specificity) */
 QPushButton[variant="outline"]:checked,
 QPushButton[variant="ghost"]:checked {
@@ -203,7 +242,16 @@ QPushButton[variant="ghost"]:checked {
   color: {{ ON_PRIMARY }};
   border-color: {{ PRIMARY }};
 }
+QPushButton[variant="outline"]:checked:hover,
+QPushButton[variant="ghost"]:checked:hover {
+  background: {{ PRIMARY_HOVER }};
+  border-color: {{ PRIMARY_HOVER }};
+}
 
+/* Disabled comes last: it must win over every filled state and variant */
+QPushButton:disabled,
+QPushButton:default:disabled,
+QPushButton:checked:disabled,
 QPushButton[variant="primary"]:disabled,
 QPushButton[variant="outline"]:disabled,
 QPushButton[variant="ghost"]:disabled,
@@ -212,6 +260,14 @@ QPushButton[variant="success"]:disabled {
   background: {{ DISABLED_BG }};
   color: {{ DISABLED_FG }};
   border-color: {{ DISABLED_BORDER }};
+}
+QPushButton[variant="ghost"]:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+QPushButton[variant="title"]:disabled {
+  background: transparent;
+  color: {{ DISABLED_FG }};
 }
 
 /* ---------------------------------------------------------------------
@@ -224,25 +280,18 @@ QToolButton {
   border-radius: {{ RADIUS_SMALL }};
   padding: 4px;
 }
-QToolButton:hover {
-  background: {{ HOVER_BG }};
-  border-color: {{ PRIMARY_LIGHT }};
-}
-QToolButton:focus { border-color: {{ PRIMARY_LIGHT }}; }
-QToolButton:pressed {
-  background: {{ PRIMARY_DARK }};
-  border-color: {{ PRIMARY_DARK }};
-  color: {{ ON_PRIMARY }};
-}
-QToolButton:disabled { color: {{ DISABLED_FG }}; }
+QToolButton:hover { background: {{ HOVER_BG }}; }
+QToolButton:pressed { background: {{ PRESSED_BG }}; }
+QToolButton:focus { border-color: {{ FOCUS_RING }}; }
 
 QToolButton:checked {
   background: {{ TOGGLE_BG }};
   color: {{ FG }};
   border-color: {{ TOGGLE_BORDER }};
 }
-QToolButton:checked:hover { background: {{ HOVER_BG }}; }
-QToolButton:checked:pressed { background: {{ PRESSED_BG }}; }
+QToolButton:checked:hover { background: {{ TOGGLE_HOVER_BG }}; }
+QToolButton:checked:pressed { background: {{ TOGGLE_PRESSED_BG }}; }
+QToolButton:checked:focus { border-color: {{ FOCUS_RING }}; }
 
 /* Variants (match QPushButton) */
 QToolButton[variant="primary"] {
@@ -250,36 +299,58 @@ QToolButton[variant="primary"] {
   color: {{ ON_PRIMARY }};
   border: 1px solid {{ PRIMARY }};
 }
-QToolButton[variant="primary"]:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QToolButton[variant="primary"]:pressed { background: {{ PRIMARY_DARK }}; }
+QToolButton[variant="primary"]:hover {
+  background: {{ PRIMARY_HOVER }};
+  border-color: {{ PRIMARY_HOVER }};
+}
+QToolButton[variant="primary"]:pressed {
+  background: {{ PRIMARY_PRESSED }};
+  border-color: {{ PRIMARY_PRESSED }};
+}
 
 QToolButton[variant="outline"] {
   background: transparent;
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
 }
 QToolButton[variant="outline"]:hover {
   background: {{ HOVER_BG }};
-  border-color: {{ PRIMARY_LIGHT }};
+  border-color: {{ BORDER_STRONG }};
 }
 QToolButton[variant="outline"]:pressed {
-  background: {{ PRIMARY_DARK }};
-  border-color: {{ PRIMARY_DARK }};
-  color: {{ ON_PRIMARY }};
+  background: {{ PRESSED_BG }};
+  border-color: {{ BORDER_STRONG }};
 }
 
 QToolButton[variant="ghost"] { background: transparent; border-color: transparent; }
 QToolButton[variant="ghost"]:hover { background: {{ HOVER_BG }}; }
+QToolButton[variant="ghost"]:pressed { background: {{ PRESSED_BG }}; }
 
 QToolButton[variant="danger"] {
-  background: {{ ACCENT_EMERGENCY }};
-  color: {{ ON_EMERGENCY }};
-  border: 1px solid {{ ACCENT_EMERGENCY }};
+  background: {{ DANGER_BG }};
+  color: {{ ON_DANGER_BG }};
+  border: 1px solid {{ DANGER_BG }};
+}
+QToolButton[variant="danger"]:hover {
+  background: {{ DANGER_HOVER }};
+  border-color: {{ DANGER_HOVER }};
+}
+QToolButton[variant="danger"]:pressed {
+  background: {{ DANGER_PRESSED }};
+  border-color: {{ DANGER_PRESSED }};
 }
 QToolButton[variant="success"] {
-  background: {{ ACCENT_SUCCESS }};
-  color: {{ ON_SUCCESS }};
-  border: 1px solid {{ ACCENT_SUCCESS }};
+  background: {{ SUCCESS_BG }};
+  color: {{ ON_SUCCESS_BG }};
+  border: 1px solid {{ SUCCESS_BG }};
+}
+QToolButton[variant="success"]:hover {
+  background: {{ SUCCESS_HOVER }};
+  border-color: {{ SUCCESS_HOVER }};
+}
+QToolButton[variant="success"]:pressed {
+  background: {{ SUCCESS_PRESSED }};
+  border-color: {{ SUCCESS_PRESSED }};
 }
 
 /* Checked state must survive the variant rules above (equal specificity) */
@@ -290,6 +361,18 @@ QToolButton[variant="ghost"]:checked {
   border-color: {{ TOGGLE_BORDER }};
 }
 
+QToolButton[variant="outline"]:focus,
+QToolButton[variant="ghost"]:focus { border-color: {{ FOCUS_RING }}; }
+QToolButton[variant="primary"]:focus { border-color: {{ FOCUS_RING_FILLED }}; }
+QToolButton[variant="danger"]:focus { border-color: {{ DANGER_FOCUS }}; }
+QToolButton[variant="success"]:focus { border-color: {{ SUCCESS_FOCUS }}; }
+
+QToolButton:disabled { color: {{ DISABLED_FG }}; background: transparent; }
+QToolButton:checked:disabled {
+  background: {{ DISABLED_BG }};
+  color: {{ DISABLED_FG }};
+  border-color: {{ DISABLED_BORDER }};
+}
 QToolButton[variant="primary"]:disabled,
 QToolButton[variant="outline"]:disabled,
 QToolButton[variant="ghost"]:disabled,
@@ -310,13 +393,13 @@ QToolButton::menu-button {
   subcontrol-origin: padding;
   subcontrol-position: right center;
   width: 20px;
-  border-left: 1px solid {{ BORDER }};
+  border: none;
   margin: 2px 2px 2px 0;
-  border-top-right-radius: {{ RADIUS_SMALL }};
-  border-bottom-right-radius: {{ RADIUS_SMALL }};
+  border-radius: {{ RADIUS_SMALL }};
   background: transparent;
 }
-QToolButton::menu-button:hover { border-color: {{ PRIMARY_LIGHT }}; }
+QToolButton::menu-button:hover { background: {{ HOVER_BG }}; }
+QToolButton::menu-button:pressed { background: {{ PRESSED_BG }}; }
 QToolButton::menu-arrow {
   image: {{ "arrow_drop_down" | material_icon_url(size="16,16", color=FG) }};
   width: 16px;
@@ -325,16 +408,19 @@ QToolButton::menu-arrow {
 QToolButton::menu-arrow:open {
   image: {{ "arrow_drop_up" | material_icon_url(size="16,16", color=FG) }};
 }
+QToolButton::menu-arrow:disabled {
+  image: {{ "arrow_drop_down" | material_icon_url(size="16,16", color=DISABLED_FG) }};
+}
 
 /* InstantPopup: no split button, just a trailing indicator */
-QToolButton[popupMode="2"] { padding-right: 24px; }
+QToolButton[popupMode="2"] { padding-right: 20px; }
 QToolButton[popupMode="2"]::menu-indicator {
   subcontrol-origin: padding;
   subcontrol-position: right center;
   image: {{ "arrow_drop_down" | material_icon_url(size="16,16", color=FG) }};
   width: 16px;
   height: 16px;
-  margin-right: 4px;
+  margin-right: 2px;
 }
 QToolButton[popupMode="2"]::menu-indicator:disabled {
   image: {{ "arrow_drop_down" | material_icon_url(size="16,16", color=DISABLED_FG) }};
@@ -346,16 +432,19 @@ QToolButton[popupMode="2"]::menu-indicator:disabled {
 QComboBox {
   background: {{ FIELD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
   padding: 3px 28px 3px 6px;
   min-height: 20px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
-QComboBox:hover { border-color: {{ PRIMARY_LIGHT }}; }
+QComboBox:hover { border-color: {{ BORDER_STRONG }}; }
 QComboBox:focus,
-QComboBox:on { border-color: {{ PRIMARY }}; }
+QComboBox:on {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 2px 27px 2px 5px;
+}
 QComboBox:disabled {
   color: {{ DISABLED_FG }};
   background: {{ DISABLED_BG }};
@@ -363,7 +452,9 @@ QComboBox:disabled {
 }
 
 QComboBox:editable { background: {{ FIELD_BG }}; }
-QComboBox:editable QLineEdit {
+QComboBox:editable QLineEdit,
+QComboBox:editable QLineEdit:focus,
+QComboBox:editable QLineEdit:hover {
   background: transparent;
   border: none;
   padding: 0;
@@ -378,29 +469,33 @@ QComboBox::drop-down {
   subcontrol-origin: padding;
   subcontrol-position: top right;
   width: 24px;
-  border-left: 1px solid {{ BORDER }};
+  border: none;
   margin: 2px 2px 2px 0;
+  border-radius: {{ RADIUS_SMALL }};
   background: transparent;
 }
+QComboBox::drop-down:hover { background: {{ HOVER_BG }}; }
+QComboBox::drop-down:disabled { background: transparent; }
 QComboBox::down-arrow {
-  image: {{ "arrow_drop_down" | material_icon_url(size="20,20", color=FG) }};
-  width: 20px;
-  height: 20px;
+  image: {{ "keyboard_arrow_down" | material_icon_url(size="18,18", color=FG) }};
+  width: 18px;
+  height: 18px;
 }
 QComboBox::down-arrow:on {
-  image: {{ "arrow_drop_up" | material_icon_url(size="20,20", color=FG) }};
+  image: {{ "keyboard_arrow_up" | material_icon_url(size="18,18", color=FG) }};
 }
 QComboBox::down-arrow:disabled {
-  image: {{ "arrow_drop_down" | material_icon_url(size="20,20", color=DISABLED_FG) }};
+  image: {{ "keyboard_arrow_down" | material_icon_url(size="18,18", color=DISABLED_FG) }};
 }
 
 /* Popup list */
 QComboBox QAbstractItemView {
   background: {{ CARD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
   outline: 0;
+  padding: 2px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
@@ -411,15 +506,18 @@ QComboBox QAbstractItemView {
 QLineEdit {
   background: {{ FIELD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
   padding: 3px 6px;
   min-height: 20px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
-QLineEdit:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QLineEdit:focus { border-color: {{ PRIMARY }}; }
+QLineEdit:hover { border-color: {{ BORDER_STRONG }}; }
+QLineEdit:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 2px 5px;
+}
 QLineEdit:disabled {
   color: {{ DISABLED_FG }};
   background: {{ DISABLED_BG }};
@@ -433,8 +531,9 @@ QLineEdit[readOnly="true"] {
 }
 
 QLineEdit[clearButtonEnabled="true"] { padding-right: 26px; }
+QLineEdit[clearButtonEnabled="true"]:focus { padding-right: 25px; }
 QLineEdit::clear-button {
-  image: {{ "close" | material_icon_url(size="16,16", color=FG) }};
+  image: {{ "close" | material_icon_url(size="16,16", color=MUTED_FG) }};
   width: 18px;
   height: 18px;
   margin-right: 4px;
@@ -443,21 +542,33 @@ QLineEdit::clear-button {
 QLineEdit::clear-button:hover { background: {{ HOVER_BG }}; }
 
 /* State accents via dynamic property */
-QLineEdit[state="error"]   { border-color: {{ ACCENT_EMERGENCY }}; }
-QLineEdit[state="warning"] { border-color: {{ ACCENT_WARNING }}; }
-QLineEdit[state="success"] { border-color: {{ ACCENT_SUCCESS }}; }
+QLineEdit[state="error"]   { border-color: {{ ACCENT_EMERGENCY }}; background: {{ ERROR_BG }}; }
+QLineEdit[state="warning"] { border-color: {{ ACCENT_WARNING }}; background: {{ WARNING_BG }}; }
+QLineEdit[state="success"] { border-color: {{ ACCENT_SUCCESS }}; background: {{ SUCCESS_TINT_BG }}; }
+QLineEdit[state="error"]:focus   { border-color: {{ ACCENT_EMERGENCY }}; }
+QLineEdit[state="warning"]:focus { border-color: {{ ACCENT_WARNING }}; }
+QLineEdit[state="success"]:focus { border-color: {{ ACCENT_SUCCESS }}; }
+QLineEdit[state="error"]:disabled,
+QLineEdit[state="warning"]:disabled,
+QLineEdit[state="success"]:disabled {
+  background: {{ DISABLED_BG }};
+  border-color: {{ DISABLED_BORDER }};
+}
 
 QPlainTextEdit, QTextEdit {
   background: {{ FIELD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
   padding: 4px 6px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
-QPlainTextEdit:hover, QTextEdit:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QPlainTextEdit:focus, QTextEdit:focus { border-color: {{ PRIMARY }}; }
+QPlainTextEdit:hover, QTextEdit:hover { border-color: {{ BORDER_STRONG }}; }
+QPlainTextEdit:focus, QTextEdit:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 3px 5px;
+}
 QPlainTextEdit:disabled, QTextEdit:disabled {
   color: {{ DISABLED_FG }};
   background: {{ DISABLED_BG }};
@@ -467,7 +578,8 @@ QPlainTextEdit:read-only, QTextEdit:read-only,
 QPlainTextEdit[readOnly="true"], QTextEdit[readOnly="true"] {
   background: {{ CARD_BG }};
   color: {{ FG }};
-  border-color: {{ BORDER }};
+  border: 1px solid {{ BORDER }};
+  padding: 4px 6px;
 }
 QPlainTextEdit[state="error"], QTextEdit[state="error"]     { border-color: {{ ACCENT_EMERGENCY }}; }
 QPlainTextEdit[state="warning"], QTextEdit[state="warning"] { border-color: {{ ACCENT_WARNING }}; }
@@ -478,10 +590,16 @@ QTreeView QLineEdit,
 QTreeWidget QLineEdit,
 QTableView QLineEdit,
 QTableWidget QLineEdit,
-QListView QLineEdit {
+QListView QLineEdit,
+QTreeView QLineEdit:focus,
+QTreeWidget QLineEdit:focus,
+QTableView QLineEdit:focus,
+QTableWidget QLineEdit:focus,
+QListView QLineEdit:focus {
   padding: 1px 4px;
   min-height: 0;
   border-radius: 0;
+  border-width: 1px;
 }
 
 /* ---------------------------------------------------------------------
@@ -490,7 +608,7 @@ QListView QLineEdit {
 QAbstractSpinBox {
   background: {{ FIELD_BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
+  border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
   padding: 3px 2px 3px 6px;
   min-height: 20px;
@@ -498,8 +616,12 @@ QAbstractSpinBox {
   selection-color: {{ ON_PRIMARY }};
 }
 QAbstractSpinBox[buttonSymbols="2"] { padding-right: 6px; }
-QAbstractSpinBox:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QAbstractSpinBox:focus { border-color: {{ PRIMARY }}; }
+QAbstractSpinBox:hover { border-color: {{ BORDER_STRONG }}; }
+QAbstractSpinBox:focus {
+  border: 2px solid {{ FOCUS_RING }};
+  padding: 2px 1px 2px 5px;
+}
+QAbstractSpinBox[buttonSymbols="2"]:focus { padding-right: 5px; }
 QAbstractSpinBox:disabled {
   color: {{ DISABLED_FG }};
   background: {{ DISABLED_BG }};
@@ -518,7 +640,7 @@ QAbstractSpinBox::down-button {
   background: transparent;
   margin: 2px 2px 2px 0;
   border: none;
-  border-radius: {{ RADIUS_SMALL }};
+  border-radius: 4px;
 }
 QAbstractSpinBox::up-button:hover,
 QAbstractSpinBox::down-button:hover { background: {{ HOVER_BG }}; }
@@ -565,9 +687,11 @@ QDateTimeEdit[calendarPopup="true"]::drop-down {
   subcontrol-origin: padding;
   subcontrol-position: top right;
   width: 22px;
-  border-left: 1px solid {{ BORDER }};
+  border: none;
   margin: 2px 2px 2px 0;
+  border-radius: 4px;
 }
+QDateTimeEdit[calendarPopup="true"]::drop-down:hover { background: {{ HOVER_BG }}; }
 QDateTimeEdit[calendarPopup="true"]::down-arrow {
   image: {{ "calendar_month" | material_icon_url(size="16,16", color=FG) }};
   width: 16px;
@@ -584,29 +708,51 @@ QCheckBox {
 QCheckBox:disabled { color: {{ DISABLED_FG }}; }
 
 QCheckBox::indicator {
-  width: 18px;
-  height: 18px;
-  border-radius: {{ RADIUS_SMALL }};
-  border: 1px solid {{ BORDER }};
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid {{ BORDER_STRONG }};
   background: {{ FIELD_BG }};
 }
-QCheckBox::indicator:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QCheckBox::indicator:pressed { background: {{ PRESSED_BG }}; }
+QCheckBox::indicator:hover {
+  border-color: {{ FOCUS_RING }};
+  background: {{ BUTTON_HOVER_BG }};
+}
+QCheckBox::indicator:pressed { background: {{ BUTTON_PRESSED_BG }}; }
+QCheckBox::indicator:focus {
+  width: 14px;
+  height: 14px;
+  border: 2px solid {{ FOCUS_RING }};
+}
 
 QCheckBox::indicator:checked {
   background: {{ PRIMARY }};
   border-color: {{ PRIMARY }};
   image: {{ "check" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
 }
-QCheckBox::indicator:checked:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QCheckBox::indicator:checked:pressed { background: {{ PRIMARY_DARK }}; border-color: {{ PRIMARY_DARK }}; }
+QCheckBox::indicator:checked:hover {
+  background: {{ PRIMARY_HOVER }};
+  border-color: {{ PRIMARY_HOVER }};
+}
+QCheckBox::indicator:checked:pressed {
+  background: {{ PRIMARY_PRESSED }};
+  border-color: {{ PRIMARY_PRESSED }};
+}
+QCheckBox::indicator:checked:focus { border-color: {{ FOCUS_RING_FILLED }}; }
 
 QCheckBox::indicator:indeterminate {
   background: {{ PRIMARY }};
   border-color: {{ PRIMARY }};
   image: {{ "remove" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
 }
-QCheckBox::indicator:indeterminate:hover { border-color: {{ PRIMARY_LIGHT }}; }
+QCheckBox::indicator:indeterminate:hover {
+  background: {{ PRIMARY_HOVER }};
+  border-color: {{ PRIMARY_HOVER }};
+}
+QCheckBox::indicator:indeterminate:pressed {
+  background: {{ PRIMARY_PRESSED }};
+  border-color: {{ PRIMARY_PRESSED }};
+}
 
 QCheckBox::indicator:disabled {
   background: {{ DISABLED_BG }};
@@ -626,24 +772,49 @@ QRadioButton {
 QRadioButton:disabled { color: {{ DISABLED_FG }}; }
 
 QRadioButton::indicator {
-  width: 18px;
-  height: 18px;
-  image: {{ "radio_button_unchecked" | material_icon_url(size="18,18", color=BORDER) }};
+  width: 16px;
+  height: 16px;
+  border-radius: 9px;
+  border: 1px solid {{ BORDER_STRONG }};
+  background: {{ FIELD_BG }};
 }
 QRadioButton::indicator:hover {
-  image: {{ "radio_button_unchecked" | material_icon_url(size="18,18", color=PRIMARY_LIGHT) }};
+  border-color: {{ FOCUS_RING }};
+  background: {{ BUTTON_HOVER_BG }};
+}
+QRadioButton::indicator:pressed { background: {{ BUTTON_PRESSED_BG }}; }
+QRadioButton::indicator:focus {
+  width: 14px;
+  height: 14px;
+  border: 2px solid {{ FOCUS_RING }};
 }
 QRadioButton::indicator:checked {
-  image: {{ "radio_button_checked" | material_icon_url(size="18,18", color=PRIMARY) }};
+  background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5,
+                              stop: 0 {{ ON_PRIMARY }}, stop: 0.42 {{ ON_PRIMARY }},
+                              stop: 0.5 {{ PRIMARY }}, stop: 1 {{ PRIMARY }});
+  border-color: {{ PRIMARY }};
 }
 QRadioButton::indicator:checked:hover {
-  image: {{ "radio_button_checked" | material_icon_url(size="18,18", color=PRIMARY_LIGHT) }};
+  background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5,
+                              stop: 0 {{ ON_PRIMARY }}, stop: 0.42 {{ ON_PRIMARY }},
+                              stop: 0.5 {{ PRIMARY_HOVER }}, stop: 1 {{ PRIMARY_HOVER }});
+  border-color: {{ PRIMARY_HOVER }};
 }
+QRadioButton::indicator:checked:pressed {
+  background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5,
+                              stop: 0 {{ ON_PRIMARY }}, stop: 0.42 {{ ON_PRIMARY }},
+                              stop: 0.5 {{ PRIMARY_PRESSED }}, stop: 1 {{ PRIMARY_PRESSED }});
+  border-color: {{ PRIMARY_PRESSED }};
+}
+QRadioButton::indicator:checked:focus { border-color: {{ FOCUS_RING_FILLED }}; }
 QRadioButton::indicator:disabled {
-  image: {{ "radio_button_unchecked" | material_icon_url(size="18,18", color=DISABLED_BORDER) }};
+  background: {{ DISABLED_BG }};
+  border-color: {{ DISABLED_BORDER }};
 }
 QRadioButton::indicator:disabled:checked {
-  image: {{ "radio_button_checked" | material_icon_url(size="18,18", color=DISABLED_FG) }};
+  background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5,
+                              stop: 0 {{ DISABLED_FG }}, stop: 0.42 {{ DISABLED_FG }},
+                              stop: 0.5 {{ DISABLED_BG }}, stop: 1 {{ DISABLED_BG }});
 }
 
 /* ---------------------------------------------------------------------
@@ -655,43 +826,50 @@ QSlider:vertical { min-width: 24px; }
 
 QSlider::groove:horizontal {
   height: 4px;
-  background: {{ TOGGLE_BG }};
+  background: {{ TRACK_BG }};
   border-radius: 2px;
 }
 QSlider::groove:vertical {
   width: 4px;
-  background: {{ TOGGLE_BG }};
+  background: {{ TRACK_BG }};
   border-radius: 2px;
 }
 QSlider::sub-page:horizontal { background: {{ PRIMARY }}; border-radius: 2px; }
-QSlider::add-page:horizontal { background: {{ TOGGLE_BG }}; border-radius: 2px; }
-QSlider::sub-page:vertical   { background: {{ TOGGLE_BG }}; border-radius: 2px; }
+QSlider::add-page:horizontal { background: {{ TRACK_BG }}; border-radius: 2px; }
+QSlider::sub-page:vertical   { background: {{ TRACK_BG }}; border-radius: 2px; }
 QSlider::add-page:vertical   { background: {{ PRIMARY }}; border-radius: 2px; }
 
 QSlider::handle {
-  background: {{ FIELD_BG }};
+  background: {{ PRIMARY }};
   border: 2px solid {{ PRIMARY }};
-  width: 14px;
-  height: 14px;
-  border-radius: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 7px;
 }
-QSlider::handle:horizontal { margin: -6px 0; }
-QSlider::handle:vertical   { margin: 0 -6px; }
-QSlider::handle:hover { border-color: {{ PRIMARY_LIGHT }}; }
-QSlider::handle:pressed { border-color: {{ PRIMARY_DARK }}; background: {{ PRIMARY_DARK }}; }
+QSlider::handle:horizontal { margin: -5px 0; }
+QSlider::handle:vertical   { margin: 0 -5px; }
+QSlider::handle:hover {
+  background: {{ PRIMARY_HOVER }};
+  border-color: {{ PRIMARY_HOVER }};
+}
+QSlider::handle:pressed {
+  background: {{ PRIMARY_PRESSED }};
+  border-color: {{ PRIMARY_PRESSED }};
+}
+QSlider::handle:focus { border-color: {{ FOCUS_RING_FILLED }}; }
 
 QSlider::sub-page:horizontal:disabled,
 QSlider::add-page:vertical:disabled { background: {{ DISABLED_BORDER }}; }
 QSlider::handle:disabled {
-  border-color: {{ DISABLED_BORDER }};
-  background: {{ DISABLED_BG }};
+  border-color: {{ DISABLED_FG }};
+  background: {{ DISABLED_FG }};
 }
 
 /* ---------------------------------------------------------------------
    QProgressBar
    --------------------------------------------------------------------- */
 QProgressBar {
-  background: {{ TOGGLE_BG }};
+  background: {{ TRACK_BG }};
   color: {{ FG }};
   border: none;
   border-radius: {{ RADIUS_SMALL }};
@@ -717,26 +895,26 @@ QScrollArea[frameless="true"] { background: transparent; border: none; }
 
 QScrollBar {
   background: transparent;
-  border-radius: 2px;
+  border-radius: 3px;
 }
-QScrollBar:vertical { width: 10px; margin: 4px 2px; }
-QScrollBar:horizontal { height: 10px; margin: 2px 4px; }
+QScrollBar:vertical { width: 10px; margin: 2px; }
+QScrollBar:horizontal { height: 10px; margin: 2px; }
 QScrollBar::groove { background: transparent; border: none; }
 
 QScrollBar::handle:vertical {
-  background: {{ BORDER }};
+  background: {{ SCROLL_HANDLE }};
   min-height: 24px;
   border-radius: 3px;
 }
 QScrollBar::handle:horizontal {
-  background: {{ BORDER }};
+  background: {{ SCROLL_HANDLE }};
   min-width: 24px;
   border-radius: 3px;
 }
 QScrollBar::handle:vertical:hover,
-QScrollBar::handle:horizontal:hover { background: {{ PRIMARY_LIGHT }}; }
+QScrollBar::handle:horizontal:hover { background: {{ SCROLL_HANDLE_HOVER }}; }
 QScrollBar::handle:vertical:pressed,
-QScrollBar::handle:horizontal:pressed { background: {{ PRIMARY }}; }
+QScrollBar::handle:horizontal:pressed { background: {{ SCROLL_HANDLE_PRESSED }}; }
 
 QScrollBar::add-line, QScrollBar::sub-line {
   background: transparent;
@@ -754,8 +932,9 @@ QListView, QListWidget {
   background: {{ FIELD_BG }};
   color: {{ FG }};
   border: 1px solid {{ BORDER }};
-  border-radius: {{ RADIUS_SMALL }};
+  border-radius: {{ RADIUS_MEDIUM }};
   outline: 0;
+  padding: 2px;
   alternate-background-color: {{ ALT_BG }};
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
@@ -763,11 +942,16 @@ QListView, QListWidget {
 QListView::item {
   background: transparent;
   border: none;
+  border-radius: {{ RADIUS_SMALL }};
   padding: 2px 6px;
   min-height: 20px;
 }
 QListView::item:hover { background: {{ HOVER_BG }}; }
-QListView::item:selected,
+QListView::item:selected {
+  background: {{ PRIMARY }};
+  color: {{ ON_PRIMARY }};
+}
+QListView::item:selected:hover { background: {{ PRIMARY_HOVER }}; }
 QListView::item:selected:!active {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
@@ -790,7 +974,13 @@ QTreeView::item, QTreeWidget::item {
   min-height: 20px;
 }
 QTreeView::item:hover, QTreeWidget::item:hover { background: {{ HOVER_BG }}; }
-QTreeView::item:selected, QTreeWidget::item:selected,
+QTreeView::item:selected, QTreeWidget::item:selected {
+  background: {{ PRIMARY }};
+  color: {{ ON_PRIMARY }};
+}
+QTreeView::item:selected:hover, QTreeWidget::item:selected:hover {
+  background: {{ PRIMARY_HOVER }};
+}
 QTreeView::item:selected:!active, QTreeWidget::item:selected:!active {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
@@ -800,12 +990,21 @@ QTreeView::branch, QTreeWidget::branch {
   background: transparent;
   border: none;
 }
+QTreeView::branch:selected, QTreeWidget::branch:selected { background: {{ PRIMARY }}; }
 QTreeView::branch:closed:has-children,
 QTreeWidget::branch:closed:has-children {
-  image: {{ "chevron_right" | material_icon_url(size="14,14", color=FG) }};
+  image: {{ "chevron_right" | material_icon_url(size="14,14", color=MUTED_FG) }};
 }
 QTreeView::branch:open:has-children,
 QTreeWidget::branch:open:has-children {
+  image: {{ "expand_more" | material_icon_url(size="14,14", color=MUTED_FG) }};
+}
+QTreeView::branch:closed:has-children:hover,
+QTreeWidget::branch:closed:has-children:hover {
+  image: {{ "chevron_right" | material_icon_url(size="14,14", color=FG) }};
+}
+QTreeView::branch:open:has-children:hover,
+QTreeWidget::branch:open:has-children:hover {
   image: {{ "expand_more" | material_icon_url(size="14,14", color=FG) }};
 }
 QTreeView::branch:selected:closed:has-children,
@@ -814,6 +1013,14 @@ QTreeWidget::branch:selected:closed:has-children {
 }
 QTreeView::branch:selected:open:has-children,
 QTreeWidget::branch:selected:open:has-children {
+  image: {{ "expand_more" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
+}
+QTreeView::branch:selected:!active:closed:has-children,
+QTreeWidget::branch:selected:!active:closed:has-children {
+  image: {{ "chevron_right" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
+}
+QTreeView::branch:selected:!active:open:has-children,
+QTreeWidget::branch:selected:!active:open:has-children {
   image: {{ "expand_more" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
 }
 
@@ -826,21 +1033,26 @@ QTableView, QTableWidget {
   qproperty-alternatingRowColors: true;
   qproperty-showGrid: 0;
   alternate-background-color: {{ ALT_BG }};
-  gridline-color: {{ SEPARATOR }};
+  gridline-color: transparent;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
 QTableView::item, QTableWidget::item {
   background: transparent;
   border: none;
-  border-bottom: 1px solid {{ SEPARATOR }};
+  padding: 2px 6px;
 }
 QTableView::item:hover, QTableWidget::item:hover { background: {{ HOVER_BG }}; }
-QTableView::item:selected, QTableWidget::item:selected,
+QTableView::item:selected, QTableWidget::item:selected {
+  background: {{ PRIMARY }};
+  color: {{ ON_PRIMARY }};
+}
+QTableView::item:selected:hover, QTableWidget::item:selected:hover {
+  background: {{ PRIMARY_HOVER }};
+}
 QTableView::item:selected:!active, QTableWidget::item:selected:!active {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
-  border-bottom-color: {{ PRIMARY }};
 }
 
 /* Frameless variants for embedded views */
@@ -855,24 +1067,23 @@ QTableView[frameless="true"], QTableWidget[frameless="true"] {
 QHeaderView { background: transparent; }
 QHeaderView::section {
   background: transparent;
-  color: {{ FG }};
+  color: {{ MUTED_FG }};
   border: none;
   padding: 4px 6px;
   font-weight: 600;
 }
 QHeaderView::section:horizontal { border-bottom: 1px solid {{ BORDER }}; }
 QHeaderView::section:vertical { border-right: 1px solid {{ BORDER }}; }
-QHeaderView::section:horizontal:hover { border-bottom-color: {{ PRIMARY_LIGHT }}; }
-QHeaderView::section:vertical:hover { border-right-color: {{ PRIMARY_LIGHT }}; }
-QHeaderView::section:pressed { background: {{ PRESSED_BG }}; }
+QHeaderView::section:hover { background: {{ HOVER_BG }}; color: {{ FG }}; }
+QHeaderView::section:pressed { background: {{ PRESSED_BG }}; color: {{ FG }}; }
 QHeaderView::down-arrow {
-  image: {{ "arrow_drop_down" | material_icon_url(size="14,14", color=FG) }};
+  image: {{ "keyboard_arrow_down" | material_icon_url(size="14,14", color=FG) }};
   width: 14px;
   height: 14px;
   subcontrol-position: center right;
 }
 QHeaderView::up-arrow {
-  image: {{ "arrow_drop_up" | material_icon_url(size="14,14", color=FG) }};
+  image: {{ "keyboard_arrow_up" | material_icon_url(size="14,14", color=FG) }};
   width: 14px;
   height: 14px;
   subcontrol-position: center right;
@@ -913,10 +1124,13 @@ QTabWidget[tabPosition="East"] > QWidget#qt_tabwidget_stackedwidget {
   border-right: none;
 }
 
+QTabWidget::tab-bar { alignment: left; }
+
 QTabBar {
   qproperty-movable: false;
   qproperty-usesScrollButtons: true;
   qproperty-documentMode: true;
+  qproperty-elideMode: 3;
   background: transparent;
   border: 1px solid {{ BORDER }};
   padding: 2px 6px;
@@ -944,27 +1158,35 @@ QTabWidget[tabPosition="East"] QTabBar {
 
 QTabBar::tab {
   background: transparent;
-  color: {{ FG }};
+  color: {{ MUTED_FG }};
   border: none;
-  padding: 8px 10px;
+  padding: 7px 12px;
 }
-QTabBar::tab:top    { border-bottom: 2px solid {{ BORDER }}; margin-right: 12px; }
-QTabBar::tab:bottom { border-top: 2px solid {{ BORDER }}; margin-right: 12px; }
-QTabBar::tab:left   { border-right: 2px solid {{ BORDER }}; margin-bottom: 12px; }
-QTabBar::tab:right  { border-left: 2px solid {{ BORDER }}; margin-bottom: 12px; }
-QTabBar::tab:first:top, QTabBar::tab:first:bottom { margin-left: 12px; }
-QTabBar::tab:first:left, QTabBar::tab:first:right { margin-top: 12px; }
+QTabBar::tab:top    { border-bottom: 2px solid transparent; margin-right: 4px; }
+QTabBar::tab:bottom { border-top: 2px solid transparent; margin-right: 4px; }
+QTabBar::tab:left   { border-right: 2px solid transparent; margin-bottom: 4px; padding: 12px 7px; }
+QTabBar::tab:right  { border-left: 2px solid transparent; margin-bottom: 4px; padding: 12px 7px; }
+QTabBar::tab:first:top, QTabBar::tab:first:bottom { margin-left: 8px; }
+QTabBar::tab:first:left, QTabBar::tab:first:right { margin-top: 8px; }
 
-QTabBar::tab:hover:top { border-bottom-color: {{ PRIMARY_LIGHT }}; }
+QTabBar::tab:hover {
+  color: {{ FG }};
+  background: {{ HOVER_BG }};
+  border-top-left-radius: {{ RADIUS_SMALL }};
+  border-top-right-radius: {{ RADIUS_SMALL }};
+}
+QTabBar::tab:hover:top { border-bottom-color: {{ BORDER_STRONG }}; }
+QTabBar::tab:hover:bottom { border-top-color: {{ BORDER_STRONG }}; }
+QTabBar::tab:hover:left { border-right-color: {{ BORDER_STRONG }}; }
+QTabBar::tab:hover:right { border-left-color: {{ BORDER_STRONG }}; }
+
+QTabBar::tab:selected { color: {{ FG }}; }
 QTabBar::tab:selected:top { border-bottom-color: {{ PRIMARY }}; }
-QTabBar::tab:hover:bottom { border-top-color: {{ PRIMARY_LIGHT }}; }
 QTabBar::tab:selected:bottom { border-top-color: {{ PRIMARY }}; }
-QTabBar::tab:hover:left { border-right-color: {{ PRIMARY_LIGHT }}; }
 QTabBar::tab:selected:left { border-right-color: {{ PRIMARY }}; }
-QTabBar::tab:hover:right { border-left-color: {{ PRIMARY_LIGHT }}; }
 QTabBar::tab:selected:right { border-left-color: {{ PRIMARY }}; }
 
-QTabBar::tab:disabled { color: {{ DISABLED_FG }}; }
+QTabBar::tab:disabled { color: {{ DISABLED_FG }}; background: transparent; }
 QTabBar::tab:disabled:top { border-bottom-color: transparent; }
 QTabBar::tab:disabled:bottom { border-top-color: transparent; }
 QTabBar::tab:disabled:left { border-right-color: transparent; }
@@ -1011,7 +1233,8 @@ QTabBar QToolButton {
   border: 1px solid {{ BORDER }};
   border-radius: {{ RADIUS_SMALL }};
 }
-QTabBar QToolButton:hover { background: {{ HOVER_BG }}; }
+QTabBar QToolButton:hover { background: {{ BUTTON_HOVER_BG }}; }
+QTabBar QToolButton:pressed { background: {{ BUTTON_PRESSED_BG }}; }
 
 /* ---------------------------------------------------------------------
    Containers
@@ -1036,10 +1259,11 @@ QGroupBox:flat { border-color: transparent; }
 QGroupBox::indicator {
   width: 16px;
   height: 16px;
-  border-radius: {{ RADIUS_SMALL }};
-  border: 1px solid {{ BORDER }};
+  border-radius: 5px;
+  border: 1px solid {{ BORDER_STRONG }};
   background: {{ FIELD_BG }};
 }
+QGroupBox::indicator:hover { border-color: {{ FOCUS_RING }}; }
 QGroupBox::indicator:checked {
   background: {{ PRIMARY }};
   border-color: {{ PRIMARY }};
@@ -1061,17 +1285,17 @@ QToolBox::tab {
   padding: 6px 15px;
   font-weight: 600;
 }
-QToolBox::tab:hover { border-color: {{ PRIMARY_LIGHT }}; }
+QToolBox::tab:hover { background: {{ BUTTON_HOVER_BG }}; }
 QToolBox::tab:selected {
-  background: {{ FIELD_BG }};
+  background: {{ TOGGLE_BG }};
   color: {{ FG }};
-  border-color: {{ PRIMARY }};
+  border-color: {{ TOGGLE_BORDER }};
 }
 
 QSplitter::handle { background: transparent; }
 QSplitter::handle:horizontal { width: 5px; }
 QSplitter::handle:vertical { height: 5px; }
-QSplitter::handle:hover { background: {{ HOVER_BG }}; }
+QSplitter::handle:hover { background: {{ SPLITTER_HOVER }}; }
 QSplitter::handle:pressed { background: {{ PRIMARY }}; }
 
 QFrame[variant="separator"] { background: {{ BORDER }}; }
@@ -1088,6 +1312,7 @@ QToolBar {
   background-color: {{ BG }};
   color: {{ FG }};
   border: 1px solid {{ BORDER }};
+  border-radius: {{ RADIUS_SMALL }};
   margin: 2px;
 }
 QToolBar::handle:horizontal {
@@ -1097,8 +1322,8 @@ QToolBar::handle:vertical {
   image: {{ "drag_indicator" | material_icon_url(size="14,14", color=FG, rotate=90) }};
 }
 QToolBar::separator { background: {{ BORDER }}; }
-QToolBar::separator:horizontal { width: 2px; margin: 2px 6px; }
-QToolBar::separator:vertical { height: 2px; margin: 6px 2px; }
+QToolBar::separator:horizontal { width: 1px; margin: 4px 6px; }
+QToolBar::separator:vertical { height: 1px; margin: 6px 4px; }
 
 QToolBarExtension,
 QToolButton#qt_toolbar_ext_button {
@@ -1201,8 +1426,11 @@ ads--CDockAreaTitleBar {
   padding-bottom: 1px;
   border-bottom: 1px solid {{ BORDER }};
 }
-ads--CDockWidgetTab:hover { border-bottom: 2px solid {{ PRIMARY_LIGHT }}; }
-ads--CDockWidgetTab[activeTab="true"] { border-bottom: 2px solid {{ BORDER }}; }
+ads--CDockWidgetTab:hover {
+  background: {{ HOVER_BG }};
+  border-bottom: 2px solid {{ BORDER_STRONG }};
+}
+ads--CDockWidgetTab[activeTab="true"] { border-bottom: 2px solid {{ BORDER_STRONG }}; }
 ads--CDockWidgetTab[focused="true"] { border-bottom: 2px solid {{ PRIMARY }}; }
 
 #tabCloseButton,
@@ -1232,7 +1460,7 @@ ads--CDockWidgetTab[focused="true"] { border-bottom: 2px solid {{ PRIMARY }}; }
 #tabCloseButton:hover,
 #dockAreaCloseButton:hover,
 #detachGroupButton:hover,
-#tabsMenuButton:hover { background: {{ HOVER_BG }}; border-color: {{ PRIMARY_LIGHT }}; }
+#tabsMenuButton:hover { background: {{ HOVER_BG }}; }
 #tabCloseButton:pressed,
 #dockAreaCloseButton:pressed,
 #detachGroupButton:pressed,
@@ -1259,6 +1487,7 @@ ads--CDockManager[variant="compact"] ads--CDockSplitter::handle {
   height: 0;
   margin: 0;
 }
+ads--CDockManager ads--CDockSplitter::handle:hover { background: {{ SPLITTER_HOVER }}; }
 ads--CDockManager ads--CDockSplitter::handle:pressed { background: {{ PRIMARY }}; }
 
 /* ---------------------------------------------------------------------
@@ -1298,7 +1527,8 @@ NavigationItem {
 }
 NavigationItem:hover { background-color: {{ HOVER_BG }}; }
 NavigationItem[toggled="true"] {
-  background-color: {{ PRIMARY_DARK }};
+  background-color: {{ PRIMARY }};
   border-radius: {{ RADIUS_SMALL }};
 }
+NavigationItem[toggled="true"]:hover { background-color: {{ PRIMARY_HOVER }}; }
 NavigationItem[toggled="true"] QLabel { color: {{ ON_PRIMARY }}; }

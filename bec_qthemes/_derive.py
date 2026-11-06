@@ -13,7 +13,7 @@ from qtpy.QtGui import QColor
 from bec_qthemes._theme import ACCENT_COLORS
 
 RADIUS_KEYS = ["RADIUS_SMALL", "RADIUS_MEDIUM", "RADIUS_LARGE"]
-DEFAULT_RADIUS = {"RADIUS_SMALL": "4px", "RADIUS_MEDIUM": "6px", "RADIUS_LARGE": "9px"}
+DEFAULT_RADIUS = {"RADIUS_SMALL": "6px", "RADIUS_MEDIUM": "8px", "RADIUS_LARGE": "12px"}
 
 DEFAULT_THEMES = [
     (
@@ -90,13 +90,45 @@ def is_dark(color: QColor) -> bool:
     return luminance(color) < 128
 
 
+def relative_luminance(color: QColor) -> float:
+    """WCAG relative luminance (0-1)."""
+
+    def channel(value: int) -> float:
+        value /= 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+
+    return (
+        0.2126 * channel(color.red())
+        + 0.7152 * channel(color.green())
+        + 0.0722 * channel(color.blue())
+    )
+
+
+def contrast_ratio(color1: QColor, color2: QColor) -> float:
+    """WCAG contrast ratio between two opaque colors (1-21)."""
+    lighter, darker = sorted((relative_luminance(color1), relative_luminance(color2)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def ensure_contrast(color: QColor, against: QColor, ratio: float = 4.5) -> QColor:
+    """Darken or lighten ``color`` just enough to reach ``ratio`` against ``against``."""
+    if contrast_ratio(color, against) >= ratio:
+        return color
+    target = QColor("#000000" if relative_luminance(against) > 0.18 else "#ffffff")
+    for step in range(1, 21):
+        candidate = mix(color, target, step / 20)
+        if contrast_ratio(candidate, against) >= ratio:
+            return candidate
+    return target
+
+
 def contrast_text_for(color_str: str) -> str:
     """Black or white, whichever contrasts better with the given color."""
     color = QColor(color_str)
     if not color.isValid():
         return "#000000"
-    yiq = (color.red() * 299 + color.green() * 587 + color.blue() * 114) / 1000
-    return "#000000" if yiq >= 140 else "#ffffff"
+    white, black = QColor("#ffffff"), QColor("#000000")
+    return "#ffffff" if contrast_ratio(color, white) >= contrast_ratio(color, black) else "#000000"
 
 
 def _alpha(color: QColor, percent: int) -> str:
@@ -123,7 +155,7 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
         result["INPUT_BG"] = result["FIELD_BG"]
 
     # Primary shades: a minimal theme only needs PRIMARY (or nothing at all)
-    primary_base = qcolor(result.setdefault("PRIMARY", "#3b82f6"))
+    primary_base = qcolor(result.setdefault("PRIMARY", "#2563eb"))
     result.setdefault("PRIMARY_LIGHT", primary_base.lighter(120).name())
     result.setdefault("PRIMARY_DARK", primary_base.darker(120).name())
 
@@ -176,14 +208,66 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
         result.setdefault("DISABLED_BG", mix(bg, fg, 0.05).name())
     result.setdefault("DISABLED_BORDER", border.name())
 
-    # Toggled toolbutton surface — neutral grey derived from surfaces
-    result.setdefault("TOGGLE_BG", mix(field_bg, fg, 0.22).name())
-    result.setdefault("TOGGLE_BORDER", mix(border, fg, 0.30).name())
+    # Secondary text and control outlines
+    result.setdefault("MUTED_FG", mix(fg, bg, 0.28).name())
+    result.setdefault("CONTROL_BORDER", mix(border, fg, 0.14).name())
+    result.setdefault("BORDER_STRONG", mix(border, fg, 0.38).name())
 
-    # Translucent primary overlays: hover keeps the foreground text readable
-    # (solid PRIMARY_LIGHT hover backgrounds failed contrast in both themes).
-    result.setdefault("HOVER_BG", _alpha(primary, 22 if dark else 15))
-    result.setdefault("PRESSED_BG", _alpha(primary, 35 if dark else 28))
+    # State layers: a neutral overlay, so hover and pressed read the same on every surface and
+    # the foreground text stays readable.
+    result.setdefault("HOVER_BG", _alpha(fg, 11 if dark else 7))
+    result.setdefault("PRESSED_BG", _alpha(fg, 19 if dark else 13))
+
+    # Neutral buttons get opaque steps of their own surface
+    button_bg = qcolor(result["BUTTON_BG"])
+    result.setdefault("BUTTON_HOVER_BG", mix(button_bg, fg, 0.11 if dark else 0.06).name())
+    result.setdefault("BUTTON_PRESSED_BG", mix(button_bg, fg, 0.20 if dark else 0.13).name())
+
+    # Filled controls move towards the page background's opposite on hover, then press darker
+    away = QColor("#ffffff") if dark else QColor("#000000")
+    hover_step = 0.06 if dark else 0.10
+    result.setdefault("PRIMARY_HOVER", mix(primary, away, hover_step).name())
+    result.setdefault("PRIMARY_PRESSED", mix(primary, QColor("#000000"), 0.16).name())
+
+    # Semantic buttons keep their hue but always carry readable text
+    for accent_key, on_key, prefix in (
+        ("ACCENT_EMERGENCY", "ON_DANGER_BG", "DANGER"),
+        ("ACCENT_SUCCESS", "ON_SUCCESS_BG", "SUCCESS"),
+    ):
+        on_color = QColor("#ffffff")
+        filled = ensure_contrast(qcolor(result[accent_key]), on_color)
+        result.setdefault(on_key, on_color.name())
+        result.setdefault(f"{prefix}_BG", filled.name())
+        result.setdefault(f"{prefix}_HOVER", mix(filled, away, hover_step).name())
+        result.setdefault(f"{prefix}_PRESSED", mix(filled, QColor("#000000"), 0.16).name())
+        result.setdefault(f"{prefix}_FOCUS", mix(filled, on_color, 0.7).name())
+
+    # Focus: clearly visible against both the page and filled controls
+    result.setdefault("FOCUS_RING", ensure_contrast(primary, bg, 3.0).name())
+    result.setdefault("FOCUS_RING_FILLED", mix(primary, qcolor(result["ON_PRIMARY"]), 0.7).name())
+
+    # Toggled surfaces: a tint of the primary color
+    result.setdefault("TOGGLE_BG", _alpha(primary, 30 if dark else 18))
+    result.setdefault("TOGGLE_HOVER_BG", _alpha(primary, 38 if dark else 24))
+    result.setdefault("TOGGLE_PRESSED_BG", _alpha(primary, 46 if dark else 30))
+    result.setdefault("TOGGLE_BORDER", _alpha(primary, 60))
+
+    # Tracks of sliders, progress bars and the like
+    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.14).name())
+
+    # Scroll bars: translucent, so they sit quietly on any surface
+    result.setdefault("SCROLL_HANDLE", _alpha(fg, 26 if dark else 28))
+    result.setdefault("SCROLL_HANDLE_HOVER", _alpha(fg, 42 if dark else 44))
+    result.setdefault("SCROLL_HANDLE_PRESSED", _alpha(fg, 58 if dark else 60))
+
+    # Separators between docks and panes light up when they can be dragged
+    result.setdefault("SPLITTER_HOVER", _alpha(primary, 45))
+
+    # Field tints for validation states
+    result.setdefault("ERROR_BG", _alpha(qcolor(result["ACCENT_EMERGENCY"]), 10 if dark else 6))
+    result.setdefault("WARNING_BG", _alpha(qcolor(result["ACCENT_WARNING"]), 10 if dark else 8))
+    success = qcolor(result["ACCENT_SUCCESS"])
+    result.setdefault("SUCCESS_TINT_BG", _alpha(success, 10 if dark else 6))
 
     # Plot colors for the pyqtgraph integration
     if dark:

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor, QPalette
-from qtpy.QtWidgets import QApplication, QPushButton, QTableWidget, QTabWidget, QWidget
+from qtpy.QtWidgets import QApplication, QPushButton, QTableWidget, QTabWidget, QToolButton, QWidget
 
 from bec_qthemes import apply_theme
 from bec_qthemes._template import filter as template_filter
@@ -132,3 +132,21 @@ def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
     assert tabs.tabBar().documentMode()
     assert table.alternatingRowColors()
     assert not table.showGrid()
+
+
+@pytest.mark.parametrize(
+    "variant, token",
+    [
+        ("outline", "FOCUS_RING"),
+        ("ghost", "FOCUS_RING"),
+        ("primary", "FOCUS_RING_FILLED"),
+        ("danger", "DANGER_FOCUS"),
+        ("success", "SUCCESS_FOCUS"),
+    ],
+)
+def test_tool_button_variants_show_focus(qapp, qtbot, variant, token):
+    apply_theme("dark")
+    button = QToolButton()
+    button.setFocusPolicy(Qt.StrongFocus)
+    button.setProperty("variant", variant)
+    assert _focused_edge_color(qapp, qtbot, button) == qapp.theme.color(token).name()
