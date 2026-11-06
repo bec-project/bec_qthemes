@@ -73,13 +73,13 @@ def material_icon_url(icon_name: str | int | float, **kwargs) -> str:
 
     color = kwargs.get("color")
     filled = str(kwargs.get("filled", "false")).lower() == "true"
-    rotate = int(kwargs.get("rotate", 0))
     try:
         width, height = (int(v) for v in str(kwargs.get("size", "24,24")).split(","))
     except ValueError:
         width, height = 24, 24
 
     try:
+        rotate = int(kwargs.get("rotate", 0))
         theme_key = _get_theme_cache_key()
         color_part = (str(color) if color else "auto").replace("#", "").replace("/", "_")
         color_part = color_part.replace(":", "_").replace(" ", "").replace("(", "").replace(")", "")
