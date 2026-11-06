@@ -21,3 +21,14 @@ def test_parse_color_understands_qss_alpha(text, alpha):
     color = parse_color(text)
     assert (color.red(), color.green(), color.blue()) == (1, 2, 3)
     assert abs(color.alpha() - alpha) <= 1
+
+
+def test_changing_a_returned_color_does_not_change_the_theme(qapp):
+    apply_theme("dark")
+    theme = qapp.theme
+    theme.color("FG").setAlpha(10)
+    theme.accent_colors.success.setAlpha(10)
+    theme.colors["PRIMARY"].setAlpha(10)
+    assert theme.color("FG").alpha() == 255
+    assert theme.accent_colors.success.alpha() == 255
+    assert theme.color("PRIMARY").alpha() == 255
