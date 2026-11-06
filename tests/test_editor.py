@@ -3,6 +3,8 @@
 from pathlib import Path
 
 import pytest
+from qtpy.compat import isalive
+from qtpy.QtCore import QEvent
 from qtpy.QtGui import QColor, QPalette
 from qtpy.QtWidgets import QApplication, QPushButton
 
@@ -46,6 +48,16 @@ def test_editor_widget_target_leaves_global_theme_alone(qapp, qtbot, tmp_path):
     assert target.styleSheet()
     assert QApplication.palette().color(QPalette.Window).name() == palette_before
     assert qapp.theme.theme == "dark"
+
+
+def test_editor_file_watcher_goes_away_with_the_editor(qapp, qtbot, tmp_path):
+    """A watcher outliving the editor fired into its deleted debounce timer."""
+    editor = ThemeWidget(themes_dir=Path(tmp_path))
+    watcher = editor._watcher
+    assert watcher.parent() is editor
+    editor.deleteLater()
+    qapp.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert not isalive(watcher)
 
 
 def test_editor_invalidates_apply_theme_guard(qapp, qtbot, tmp_path, tmp_cache):
