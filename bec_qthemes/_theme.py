@@ -55,27 +55,27 @@ class AccentColors:
     @property
     def default(self) -> QColor:
         """The default palette color for the accent."""
-        return self._colors.get("ACCENT_DEFAULT", QColor("#000000"))
+        return QColor(self._colors.get("ACCENT_DEFAULT", "#000000"))
 
     @property
     def highlight(self) -> QColor:
         """The highlight color, used for normal accent without any specific meaning."""
-        return self._colors.get("ACCENT_HIGHLIGHT", QColor("#000000"))
+        return QColor(self._colors.get("ACCENT_HIGHLIGHT", "#000000"))
 
     @property
     def warning(self) -> QColor:
         """The warning color, used for warning accent."""
-        return self._colors.get("ACCENT_WARNING", QColor("#000000"))
+        return QColor(self._colors.get("ACCENT_WARNING", "#000000"))
 
     @property
     def emergency(self) -> QColor:
         """The emergency color; should only be used for critical situations."""
-        return self._colors.get("ACCENT_EMERGENCY", QColor("#000000"))
+        return QColor(self._colors.get("ACCENT_EMERGENCY", "#000000"))
 
     @property
     def success(self) -> QColor:
         """The success color, used for success accent."""
-        return self._colors.get("ACCENT_SUCCESS", QColor("#000000"))
+        return QColor(self._colors.get("ACCENT_SUCCESS", "#000000"))
 
 
 class Theme(QObject):
@@ -113,7 +113,7 @@ class Theme(QObject):
 
     def color(self, key: str, fallback: str = "#000000") -> QColor:
         """Get a color from the theme by key."""
-        return self._colors.get(key, QColor(fallback))
+        return QColor(self._colors.get(key, fallback))
 
     def __getitem__(self, key: str) -> QColor:
         """Get a color from the theme by key."""
@@ -122,4 +122,4 @@ class Theme(QObject):
     @Property("QVariantMap", notify=theme_changed)
     def colors(self) -> dict[str, QColor]:
         """A map of all colors in the theme."""
-        return self._colors
+        return {key: QColor(color) for key, color in self._colors.items()}
