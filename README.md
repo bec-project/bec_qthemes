@@ -46,12 +46,42 @@ editor: pick colors, auto-derive a consistent palette from BG/FG/PRIMARY, inspec
 QSS selectors, and save custom themes. Built-in themes are read-only; edits are written to
 `~/.config/bec_qthemes/themes/` and shadow the built-ins by name.
 
+## Design model
+
+Every control follows one interaction model, defined at the top of `theme_base.qss`:
+
+| State | Look |
+| --- | --- |
+| Hover | Neutral overlay `HOVER_BG`, one lighter step on filled controls; fields strengthen their outline |
+| Pressed | Neutral overlay `PRESSED_BG`, one darker step on filled controls; text colors never flip |
+| Focus | 2px ring `FOCUS_RING`; padding shrinks by one pixel, so nothing moves |
+| Toggled | Tint `TOGGLE_BG` on tool buttons, solid `PRIMARY` on push buttons |
+| Selected | Solid `PRIMARY` with `ON_PRIMARY` text |
+| Disabled | `DISABLED_*` tokens on every variant, including default and semantic buttons |
+
+Filled controls and their text reach 4.5:1 contrast in the built-in themes (`tests/test_design_tokens.py`).
+
+## Effects
+
+Stylesheets cannot animate, so motion lives in the opt-in `bec_qthemes.effects` module. Nothing is
+installed automatically. The gallery has a page showing all of them.
+
+```python
+from bec_qthemes.effects import add_elevation, animate, enable_hover_glow
+
+animate(panel, b"maximumHeight", 240)  # replaces a running animation of the same property
+enable_hover_glow(card, radius=8)      # soft spot of light following the mouse
+add_elevation(card)                    # soft drop shadow; not for plots or OpenGL content
+```
+
+Set `BEC_WIDGETS_REDUCED_MOTION=1` to make animations jump to their end value.
+
 ## Theming model
 
 Themes are flat token maps stored as XML (`bec_qthemes/themes/*.xml`). Core tokens: `PRIMARY`,
 `PRIMARY_LIGHT`, `PRIMARY_DARK`, `ON_PRIMARY`, `BG`, `CARD_BG`, `FIELD_BG`, `FG`, `BORDER`,
-`ACCENT_*`, `RADIUS_*`. Everything else (`HOVER_BG`, `DISABLED_*`, `ALT_BG`, plot colors, ...) is
-derived automatically by `bec_qthemes._derive.normalize_mapping` and can be overridden per theme.
+`ACCENT_*`, `RADIUS_*`. Everything else (`HOVER_BG`, `FOCUS_RING`, `DISABLED_*`, `ALT_BG`, plot
+colors, ...) is derived automatically by `bec_qthemes._derive.normalize_mapping` and can be overridden per theme.
 
 The stylesheet template (`bec_qthemes/qss/theme_base.qss`) references tokens as `{{ TOKEN }}` and
 material icons as `{{ "name" | material_icon_url(size="16,16", color=FG) }}` — see
@@ -64,7 +94,7 @@ pip install -e ./bec_material_icons
 pip install -e ./bec_qthemes[dev]
 ```
 
-Requires Python ≥ 3.10 and a qtpy-supported Qt binding. `bec_lib` and `pyqtgraph` are optional:
+Requires Python ≥ 3.11 and a qtpy-supported Qt binding. `bec_lib` and `pyqtgraph` are optional:
 with `bec_lib` present the icon cache lands in the location configured by the client
 `ServiceConfig`; without it, `~/.cache/bec_qthemes` is used.
 
@@ -76,4 +106,3 @@ black . --line-length=100 --skip-magic-trailing-comma
 isort . --line-length=100 --profile=black --multi-line=3 --trailing-comma
 ```
 
-See [AUDIT.md](AUDIT.md) for the 2026-07 technical audit that motivated the current structure.
