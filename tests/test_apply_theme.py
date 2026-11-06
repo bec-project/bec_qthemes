@@ -118,6 +118,12 @@ def test_apply_theme_rereads_edited_user_theme_applied_by_name(qapp, tmp_user_th
     assert qapp.theme.color("FG") == qcolor("#aabbcc")
 
 
+def test_apply_theme_accepts_a_path_string(qapp):
+    apply_theme(str(THEMES_PATH / "light.xml"))
+    assert qapp.theme.theme == "light"
+    apply_theme("dark")
+
+
 def test_widget_target_apply_does_not_mutate_global_state(qapp, qtbot):
     apply_theme("dark")
     dark_window = qapp.palette().color(QPalette.Window)

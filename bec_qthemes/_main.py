@@ -20,6 +20,18 @@ _SIGNATURE_PROPERTY = "_bec_qthemes_applied_signature"
 logger = logging.getLogger(__name__)
 
 
+def _resolve_theme_path(theme: str | Path) -> Path:
+    """Resolve a theme name or path to the theme XML file."""
+    if isinstance(theme, Path):
+        return theme
+    resolved = find_theme_file(theme)
+    if resolved is None and theme.endswith(".xml") and Path(theme).is_file():
+        resolved = Path(theme)
+    if resolved is None:
+        raise FileNotFoundError(f"Theme '{theme}' not found in built-in or user themes.")
+    return resolved
+
+
 def _file_fingerprint(path: Path) -> str:
     """Return a content hash of a file, or an empty string if it cannot be read."""
     try:
@@ -56,13 +68,7 @@ def apply_theme(
     if qss_template_path is None:
         qss_template_path = QSS_PATH
 
-    if isinstance(theme, Path):
-        theme_path = theme
-    else:
-        resolved = find_theme_file(theme)
-        if resolved is None:
-            raise FileNotFoundError(f"Theme '{theme}' not found in built-in or user themes.")
-        theme_path = resolved
+    theme_path = _resolve_theme_path(theme)
 
     # Skip redundant application-wide re-application of the identical theme
     # (theme file, template file and additional_qss all unchanged, contents included).
