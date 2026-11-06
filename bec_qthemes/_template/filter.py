@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
+import tempfile
+from pathlib import Path
 
 from bec_material_icons import material_icon_svg
 from qtpy.QtCore import QCoreApplication
@@ -28,6 +31,22 @@ def _get_theme_cache_key() -> str:
         if isinstance(value, str) and value:
             return sanitize_key(value)
     return "default"
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    """Write ``text`` so that concurrent readers never see a partial file.
+
+    Several BEC GUI processes share one cache directory, also across hosts over NFS.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as file:
+            file.write(text)
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
 
 
 def material_icon_url(icon_name: str | int | float, **kwargs) -> str:
@@ -81,8 +100,7 @@ def material_icon_url(icon_name: str | int | float, **kwargs) -> str:
                 rotate=rotate,
                 filled=filled,
             )
-            cache_dir.mkdir(parents=True, exist_ok=True)
-            file_path.write_text(svg, encoding="utf-8")
+            _write_atomic(file_path, svg)
         path_str = file_path.as_posix()
         _PATH_MEMO[memo_key] = path_str
         return f"url({path_str})"
