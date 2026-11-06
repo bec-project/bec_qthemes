@@ -16,7 +16,7 @@
   <color name="ACCENT_DEFAULT">#40B6E0</color>
   <color name="ACCENT_HIGHLIGHT">#DB5860</color>
   <color name="ACCENT_WARNING">#EDA200</color>
-  <color name="ACCENT_EMERGENCY">#E0534B</color>
+  <color name="ACCENT_EMERGENCY">#EA6C65</color>
   <color name="ACCENT_SUCCESS">#59A869</color>
   <color name="ON_EMERGENCY">#151517</color>
   <color name="ON_SUCCESS">#12190f</color>

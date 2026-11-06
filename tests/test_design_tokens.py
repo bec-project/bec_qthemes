@@ -130,6 +130,16 @@ def test_disabled_controls_stand_out_from_the_page(theme):
     assert contrast_ratio(QColor(mapping["DISABLED_BG"]), page) >= 1.05
 
 
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize("accent", ["ACCENT_WARNING", "ACCENT_EMERGENCY", "ACCENT_SUCCESS"])
+def test_accent_text_is_readable(qapp, theme, accent):
+    apply_theme(theme)
+    colors = qapp.theme
+    for surface in ("BG", "CARD_BG"):
+        assert contrast_ratio(colors.color(accent), colors.color(surface)) >= 4.5
+    apply_theme("dark")
+
+
 def test_dark_accent_text_tokens_have_contrast():
     mapping = tokens("dark")
 
