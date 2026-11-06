@@ -574,7 +574,9 @@ class ThemeWidget(QWidget):
 
         dialog.currentColorChanged.connect(_update)
         dialog.colorSelected.connect(_update)
-        if dialog.exec() == 0:  # canceled -> restore
+        accepted = dialog.exec()
+        dialog.deleteLater()
+        if not accepted:  # canceled -> restore
             self._set_var_value(name, original)
             self._recompute_auto_vars(apply_now=True)
 
