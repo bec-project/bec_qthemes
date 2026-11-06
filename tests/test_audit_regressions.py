@@ -8,6 +8,7 @@ from qtpy.QtWidgets import QTableWidget, QTabWidget, QWidget
 from bec_qthemes import apply_theme
 from bec_qthemes._template import filter as template_filter
 from bec_qthemes._theme import parse_color
+from bec_qthemes._theme_io import THEMES_PATH
 
 
 def test_translucent_tokens_are_exposed_as_colors(qapp):
@@ -67,6 +68,12 @@ def test_icon_files_are_written_atomically(tmp_path, monkeypatch):
 
 def test_bad_rotate_argument_returns_empty_url():
     assert template_filter.material_icon_url("home", rotate="x") == ""
+
+
+def test_apply_theme_accepts_a_path_string(qapp):
+    apply_theme(str(THEMES_PATH / "light.xml"))
+    assert qapp.theme.theme == "light"
+    apply_theme("dark")
 
 
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
