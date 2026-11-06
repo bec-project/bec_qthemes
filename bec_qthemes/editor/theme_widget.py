@@ -86,13 +86,13 @@ class ThemeWidget(QWidget):
         self._apply_target: QWidget | QApplication | None = None
 
         # Watch qss + theme dirs for external edits (e.g. editing the QSS in an IDE)
-        self._watcher = QFileSystemWatcher()
+        self._watcher = QFileSystemWatcher(self)
         self._debounce = QTimer(self)
         self._debounce.setSingleShot(True)
         self._debounce.setInterval(150)
         self._debounce.timeout.connect(self._on_fs_changed)
-        self._watcher.fileChanged.connect(lambda _: self._debounce.start())
-        self._watcher.directoryChanged.connect(lambda _: self._debounce.start())
+        self._watcher.fileChanged.connect(self._on_watched_path_changed)
+        self._watcher.directoryChanged.connect(self._on_watched_path_changed)
         self._arm_watcher()
 
         self._inspector = WidgetInspector(exclude_roots=[self])
@@ -213,6 +213,9 @@ class ThemeWidget(QWidget):
         if directories:
             self._watcher.removePaths(directories)
         self._arm_watcher()
+
+    def _on_watched_path_changed(self, _path: str):
+        self._debounce.start()
 
     def _on_fs_changed(self):
         self._reset_watcher()  # re-arm in case of atomic replace
