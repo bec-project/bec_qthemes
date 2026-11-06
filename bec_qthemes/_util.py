@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 
+@lru_cache(maxsize=1)
 def package_version() -> str:
     """Return the installed bec_qthemes version (``0.0.0`` when unavailable)."""
     try:
