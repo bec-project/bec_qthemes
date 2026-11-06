@@ -113,3 +113,8 @@ ruff format .
 ruff check --fix .
 ```
 
+## License
+
+BSD 3-Clause, see [LICENSE](LICENSE). The template engine is derived from
+[PyQtDarkTheme](https://github.com/5yutan5/PyQtDarkTheme) (MIT); its notice is kept in
+[THIRD-PARTY-LICENCES](THIRD-PARTY-LICENCES).

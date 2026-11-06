@@ -1,4 +1,19 @@
-The project is based on the PyQtDarktheme project with its original license:
+While BEC Qthemes is shipped with BSD-3-Clause license, it includes third-party code and depends on
+third-party components with different licenses. Below is a list of these components along with
+their respective licenses.
+
+Included Code:
+- PyQtDarkTheme 2.1.0 (https://github.com/5yutan5/PyQtDarkTheme): MIT License, text below.
+  The template engine in bec_qthemes/_template/engine.py and the multi_replace function in
+  bec_qthemes/_util.py are derived from PyQtDarkTheme.
+
+Core Dependencies:
+- bec_material_icons: BSD-3-Clause License (code) and Apache License 2.0 (Material Symbols icon data)
+- qtpy: MIT License, see [here](https://github.com/spyder-ide/qtpy/blob/master/LICENSE.txt)
+
+
+PyQtDarkTheme license
+---------------------
 
 MIT License
 
