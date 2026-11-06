@@ -6,6 +6,7 @@ from qtpy.QtGui import QPalette
 from qtpy.QtWidgets import QTableWidget, QTabWidget, QWidget
 
 from bec_qthemes import apply_theme
+from bec_qthemes._template import filter as template_filter
 from bec_qthemes._theme import parse_color
 
 
@@ -46,6 +47,22 @@ def test_palette_sets_the_accent_role(qapp):
     if role is None:
         pytest.skip("Qt without QPalette.Accent")
     assert qapp.palette().color(role).name() == qapp.theme.color("PRIMARY").name()
+
+
+def test_icon_files_are_written_atomically(tmp_path, monkeypatch):
+    target = tmp_path / "sub" / "icon.svg"
+    template_filter._write_atomic(target, "<svg/>")
+    assert target.read_text() == "<svg/>"
+    assert [path.name for path in target.parent.iterdir()] == ["icon.svg"]
+
+    def fail(*_):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(template_filter.os, "replace", fail)
+    with pytest.raises(OSError):
+        template_filter._write_atomic(target, "<svg>new</svg>")
+    assert target.read_text() == "<svg/>"
+    assert [path.name for path in target.parent.iterdir()] == ["icon.svg"]
 
 
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
