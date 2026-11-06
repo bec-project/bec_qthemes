@@ -72,3 +72,7 @@ def test_icon_files_are_written_atomically(tmp_path, monkeypatch):
         template_filter._write_atomic(target, "<svg>new</svg>")
     assert target.read_text() == "<svg/>"
     assert [path.name for path in target.parent.iterdir()] == ["icon.svg"]
+
+
+def test_bad_rotate_argument_returns_empty_url():
+    assert template_filter.material_icon_url("home", rotate="x") == ""
