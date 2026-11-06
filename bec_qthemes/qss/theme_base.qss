@@ -1487,6 +1487,8 @@ ads--CDockManager[variant="compact"] ads--CDockSplitter::handle {
   height: 0;
   margin: 0;
 }
+ads--CDockManager ads--CDockSplitter::handle { background: {{ BORDER }}; }
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle { background: transparent; }
 ads--CDockManager ads--CDockSplitter::handle:hover { background: {{ SPLITTER_HOVER }}; }
 ads--CDockManager ads--CDockSplitter::handle:pressed { background: {{ PRIMARY }}; }
 
