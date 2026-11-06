@@ -1,6 +1,8 @@
 """Regression tests for the findings of the repository audit."""
 
 import pytest
+from qtpy.QtCore import Qt
+from qtpy.QtGui import QPalette
 from qtpy.QtWidgets import QTableWidget, QTabWidget, QWidget
 
 from bec_qthemes import apply_theme
@@ -36,6 +38,14 @@ def test_plain_plot_widget_follows_theme_switch(qapp, qtbot):
     assert widget.getAxis("left").pen().color().name() == qapp.theme.color("PLOT_AXIS").name()
     apply_theme("dark")
     assert widget.backgroundBrush().color().name() == pg.getConfigOption("background")
+
+
+def test_palette_sets_the_accent_role(qapp):
+    apply_theme("dark")
+    role = getattr(QPalette, "Accent", None)
+    if role is None:
+        pytest.skip("Qt without QPalette.Accent")
+    assert qapp.palette().color(role).name() == qapp.theme.color("PRIMARY").name()
 
 
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
