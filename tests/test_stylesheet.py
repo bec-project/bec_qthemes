@@ -4,6 +4,7 @@ import pytest
 from qtpy.QtCore import QRect
 from qtpy.QtWidgets import (
     QDateEdit,
+    QPushButton,
     QSpinBox,
     QTableWidget,
     QTabWidget,
@@ -59,6 +60,17 @@ def test_time_edit_shows_spin_arrows_not_a_calendar(qapp, qtbot):
     calendar_edit.setCalendarPopup(True)
     calendar = _ink(_arrow_area(calendar_edit, qtbot))
     assert abs(time - spin) < abs(time - calendar)
+
+
+def test_disabled_default_button_looks_disabled(qapp, qtbot):
+    apply_theme("dark")
+    button = QPushButton("Start")
+    qtbot.addWidget(button)
+    button.setDefault(True)
+    button.setEnabled(False)
+    button.resize(80, 30)
+    pixel = button.grab().toImage().pixelColor(8, 15)
+    assert pixel.name() == qapp.theme.color("DISABLED_BG").name()
 
 
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):
