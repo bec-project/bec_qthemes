@@ -145,6 +145,17 @@ def test_editor_file_watcher_goes_away_with_the_editor(qapp, qtbot, tmp_path):
     assert not isalive(watcher)
 
 
+def test_changing_a_returned_color_does_not_change_the_theme(qapp):
+    apply_theme("dark")
+    theme = qapp.theme
+    theme.color("FG").setAlpha(10)
+    theme.accent_colors.success.setAlpha(10)
+    theme.colors["PRIMARY"].setAlpha(10)
+    assert theme.color("FG").alpha() == 255
+    assert theme.accent_colors.success.alpha() == 255
+    assert theme.color("PRIMARY").alpha() == 255
+
+
 @pytest.mark.parametrize(
     "variant, token",
     [
