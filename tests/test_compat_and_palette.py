@@ -4,7 +4,7 @@ import pytest
 from qtpy.QtGui import QPalette
 
 from bec_qthemes import apply_theme
-from bec_qthemes._derive import qcolor
+from bec_qthemes._derive import contrast_ratio, qcolor
 from bec_qthemes._palette import build_palette_from_mapping
 
 
@@ -53,3 +53,11 @@ def test_palette_sets_the_accent_role(qapp):
     if role is None:
         pytest.skip("Qt without QPalette.Accent")
     assert qapp.palette().color(role).name() == qapp.theme.color("PRIMARY").name()
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_link_text_is_readable(qapp, theme):
+    apply_theme(theme)
+    palette = qapp.palette()
+    assert contrast_ratio(palette.color(QPalette.Link), palette.color(QPalette.Base)) >= 4.5
+    apply_theme("dark")
