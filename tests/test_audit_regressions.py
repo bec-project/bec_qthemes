@@ -165,6 +165,15 @@ def test_link_text_is_readable(qapp, theme):
     apply_theme("dark")
 
 
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_placeholder_text_is_readable(qapp, theme):
+    apply_theme(theme)
+    palette = qapp.palette()
+    ratio = contrast_ratio(palette.color(QPalette.PlaceholderText), palette.color(QPalette.Base))
+    assert ratio >= 4.5
+    apply_theme("dark")
+
+
 @pytest.mark.parametrize(
     "variant, token",
     [

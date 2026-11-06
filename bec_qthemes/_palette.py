@@ -72,7 +72,7 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
         for role, color in common_roles.items():
             palette.setColor(group, role, color)
         if placeholder_role is not None:
-            palette.setColor(group, placeholder_role, mix(fg, base, 0.55))
+            palette.setColor(group, placeholder_role, ensure_contrast(mix(fg, base, 0.55), base))
         if accent_role is not None:
             palette.setColor(group, accent_role, primary)
 
