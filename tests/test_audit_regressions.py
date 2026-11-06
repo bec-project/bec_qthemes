@@ -1,14 +1,17 @@
 """Regression tests for the findings of the repository audit."""
 
+from pathlib import Path
+
 import pytest
 from qtpy.QtCore import Qt
-from qtpy.QtGui import QPalette
-from qtpy.QtWidgets import QTableWidget, QTabWidget, QWidget
+from qtpy.QtGui import QColor, QPalette
+from qtpy.QtWidgets import QApplication, QPushButton, QTableWidget, QTabWidget, QWidget
 
 from bec_qthemes import apply_theme
 from bec_qthemes._template import filter as template_filter
 from bec_qthemes._theme import parse_color
 from bec_qthemes._theme_io import THEMES_PATH
+from bec_qthemes.editor import ThemeWidget
 
 
 def test_translucent_tokens_are_exposed_as_colors(qapp):
@@ -74,6 +77,35 @@ def test_apply_theme_accepts_a_path_string(qapp):
     apply_theme(str(THEMES_PATH / "light.xml"))
     assert qapp.theme.theme == "light"
     apply_theme("dark")
+
+
+def test_editor_changes_notify_theme_consumers(qapp, qtbot, tmp_path):
+    apply_theme("dark")
+    editor = ThemeWidget(themes_dir=Path(tmp_path))
+    qtbot.addWidget(editor)
+    editor.attach(target=None)
+    primary = "#ff00ff"
+    editor._set_var_value("PRIMARY", primary)
+    with qtbot.waitSignal(qapp.theme.theme_changed, timeout=1000):
+        editor.apply_theme()
+    assert qapp.theme.color("PRIMARY") == QColor(primary)
+    apply_theme("dark")
+    assert qapp.theme.color("PRIMARY") != QColor(primary)
+
+
+def test_editor_widget_target_leaves_global_theme_alone(qapp, qtbot, tmp_path):
+    apply_theme("dark")
+    palette_before = QApplication.palette().color(QPalette.Window).name()
+    target = QPushButton()
+    qtbot.addWidget(target)
+    editor = ThemeWidget(themes_dir=Path(tmp_path))
+    qtbot.addWidget(editor)
+    editor.attach(target=target)
+    index = editor.theme_combo.findText("light")
+    editor.theme_combo.setCurrentIndex(index)
+    assert target.styleSheet()
+    assert QApplication.palette().color(QPalette.Window).name() == palette_before
+    assert qapp.theme.theme == "dark"
 
 
 def test_tabs_and_tables_keep_their_forced_properties(qapp, qtbot):

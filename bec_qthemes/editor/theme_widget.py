@@ -30,11 +30,8 @@ from bec_qthemes._derive import (
     RADIUS_KEYS,
     auto_derive_colors,
     contrast_text_for,
-    normalize_mapping,
 )
-from bec_qthemes._palette import build_palette_from_mapping
-from bec_qthemes._pyqtgraph import apply_pyqtgraph_theme
-from bec_qthemes._render import render_qss
+from bec_qthemes._main import apply_mapping
 from bec_qthemes._theme_io import (
     QSS_PATH,
     THEMES_PATH,
@@ -308,9 +305,6 @@ class ThemeWidget(QWidget):
         except (RuntimeError, ValueError) as exc:
             QMessageBox.warning(self, "Theme Error", f"Failed to load theme:\n{exc}")
             return
-        app = QApplication.instance()
-        if app is not None and name:
-            app.setProperty("theme", name)
         for key, value in DEFAULT_RADIUS.items():
             mapping.setdefault(key, value)
         try:
@@ -596,35 +590,13 @@ class ThemeWidget(QWidget):
         try:
             template = self.qss_path.read_text(encoding="utf-8")
             mapping = self._gather_vars()
-
-            app = QApplication.instance()
-            theme_name = self.theme_combo.currentText().strip()
-            if app is not None and theme_name:
-                app.setProperty("theme", theme_name)
-
             if self.auto_derive_chk.isChecked():
                 for key, value in auto_derive_colors(mapping).items():
                     if key.startswith("ACCENT_") or key in self._locked:
                         continue
                     mapping[key] = value
-            mapping = normalize_mapping(mapping)
-
-            app.setPalette(build_palette_from_mapping(mapping))
-            stylesheet = render_qss(mapping, template)
-
-            target = self._apply_target
-            if target is None or isinstance(target, QApplication):
-                app.setStyleSheet(stylesheet)
-            else:
-                target.setStyleSheet(stylesheet)
-
-            # The editor bypasses bec_qthemes.apply_theme, so its skip-guard
-            # must be invalidated or a later apply_theme() would be a no-op.
-            from bec_qthemes._main import _SIGNATURE_PROPERTY
-
-            app.setProperty(_SIGNATURE_PROPERTY, None)
-
-            apply_pyqtgraph_theme(mapping)
+            theme_name = self.theme_combo.currentText().strip() or "custom"
+            apply_mapping(theme_name, mapping, template, target=self._apply_target)
         except Exception as exc:  # editor tool: never crash the host app on bad input
             QMessageBox.warning(self, "Apply Theme", f"Failed to apply theme:\n{exc}")
 
