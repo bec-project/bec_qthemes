@@ -701,6 +701,47 @@ def page_text() -> QWidget:
     )
 
 
+@gallery_page("Effects")
+def page_effects() -> QWidget:
+    from bec_qthemes.effects import add_elevation, animate, enable_hover_glow
+
+    def card(title: str, text: str) -> QFrame:
+        frame = QFrame()
+        frame.setProperty("variant", "card")
+        frame.setMinimumSize(220, 110)
+        layout = QVBoxLayout(frame)
+        heading = QLabel(title)
+        heading.setStyleSheet("font-weight: 600;")
+        body = QLabel(text)
+        body.setWordWrap(True)
+        layout.addWidget(heading)
+        layout.addWidget(body)
+        layout.addStretch(1)
+        return frame
+
+    glow = card("Hover glow", "Move the mouse over this card.")
+    enable_hover_glow(glow)
+    lifted = card("Elevation", "A soft shadow lifts this card off the page.")
+    add_elevation(lifted)
+    both = card("Both", "Elevation and hover glow together.")
+    enable_hover_glow(both)
+    add_elevation(both, level=2)
+
+    panel = card("Animated size", "This panel slides open and closed.")
+    panel.setMinimumSize(0, 0)
+    panel.setMaximumHeight(120)
+    toggle = QPushButton("Toggle panel")
+    toggle.setProperty("variant", "primary")
+    toggle.clicked.connect(
+        lambda: animate(panel, b"maximumHeight", 0 if panel.maximumHeight() else 120)
+    )
+
+    return _vbox_page(
+        _section("Cards", _row(glow, lifted, both, stretch_last=False)),
+        _section("Motion", _row(toggle, panel, stretch_last=False)),
+    )
+
+
 @gallery_page("Icons")
 def page_icons() -> QWidget:
     sample = [
