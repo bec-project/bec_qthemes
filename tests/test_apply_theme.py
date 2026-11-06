@@ -124,6 +124,17 @@ def test_apply_theme_accepts_a_path_string(qapp):
     apply_theme("dark")
 
 
+def test_failed_render_leaves_the_running_theme_intact(qapp, tmp_path):
+    apply_theme("dark")
+    window_color = qapp.palette().color(QPalette.Window).name()
+    broken = tmp_path / "broken.qss"
+    broken.write_text("QWidget { color: {{ NOT_A_TOKEN }}; }")
+    with pytest.raises(ValueError):
+        apply_theme("light", qss_template_path=broken)
+    assert qapp.property("theme") == "dark"
+    assert qapp.palette().color(QPalette.Window).name() == window_color
+
+
 def test_widget_target_apply_does_not_mutate_global_state(qapp, qtbot):
     apply_theme("dark")
     dark_window = qapp.palette().color(QPalette.Window)
