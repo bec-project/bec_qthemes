@@ -1,7 +1,9 @@
 """Compatibility of the old material_icon import path, and palette building."""
 
+import pytest
 from qtpy.QtGui import QPalette
 
+from bec_qthemes import apply_theme
 from bec_qthemes._derive import qcolor
 from bec_qthemes._palette import build_palette_from_mapping
 
@@ -43,3 +45,11 @@ def test_accent_colors_default_modes():
     assert dark_default.default.name() == ACCENT_COLORS["dark"]["ACCENT_DEFAULT"].lower()
     light = AccentColors(mode="light")
     assert light.default.name() == ACCENT_COLORS["light"]["ACCENT_DEFAULT"].lower()
+
+
+def test_palette_sets_the_accent_role(qapp):
+    apply_theme("dark")
+    role = getattr(QPalette, "Accent", None)
+    if role is None:
+        pytest.skip("Qt without QPalette.Accent")
+    assert qapp.palette().color(role).name() == qapp.theme.color("PRIMARY").name()
