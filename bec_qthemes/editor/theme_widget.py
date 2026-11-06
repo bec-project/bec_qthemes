@@ -582,7 +582,7 @@ class ThemeWidget(QWidget):
 
         dialog.currentColorChanged.connect(_update)
         dialog.colorSelected.connect(_update)
-        accepted = dialog.exec_()
+        accepted = dialog.exec()
         dialog.deleteLater()
         if not accepted:  # canceled -> restore
             self._set_var_value(name, original)
@@ -628,7 +628,7 @@ def main():
     tool.attach(target=None)
     tool.show()
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":

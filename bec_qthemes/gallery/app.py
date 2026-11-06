@@ -153,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     window.show()
-    return app.exec_()
+    return app.exec()
 
 
 if __name__ == "__main__":
