@@ -4,6 +4,7 @@ import pytest
 from qtpy.QtCore import QRect, Qt
 from qtpy.QtWidgets import (
     QDateEdit,
+    QLineEdit,
     QPushButton,
     QSpinBox,
     QTableWidget,
@@ -98,6 +99,13 @@ def _focused_edge_color(qapp, qtbot, widget):
     qapp.processEvents()
     image = widget.grab().toImage()
     return image.pixelColor(0, image.height() // 2).name()
+
+
+def test_read_only_fields_show_the_focus_ring(qapp, qtbot):
+    apply_theme("dark")
+    edit = QLineEdit("value")
+    edit.setReadOnly(True)
+    assert _focused_edge_color(qapp, qtbot, edit) == qapp.theme.color("FOCUS_RING").name()
 
 
 @pytest.mark.parametrize(
