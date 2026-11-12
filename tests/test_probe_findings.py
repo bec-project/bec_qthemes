@@ -35,6 +35,17 @@ def test_tab_scroll_buttons_do_not_overlap(qapp, qtbot, position):
     assert min(shared.width(), shared.height()) <= 1  # at most a shared border
 
 
+def test_line_edit_buttons_fit_their_slot(qapp, qtbot):
+    apply_theme("dark")
+    edit = QLineEdit("text")
+    qtbot.addWidget(edit)
+    edit.setClearButtonEnabled(True)
+    edit.show()
+    qtbot.waitExposed(edit)
+    button = edit.findChild(QToolButton)
+    assert button.minimumSizeHint().height() <= 26
+
+
 def _arrow_area(widget, qtbot):
     qtbot.addWidget(widget)
     widget.resize(140, 30)
