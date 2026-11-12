@@ -1329,9 +1329,16 @@ QFrame[variant="card"] {
 QToolBar {
   background-color: {{ BG }};
   color: {{ FG }};
-  border: 1px solid {{ BORDER }};
-  border-radius: {{ RADIUS_SMALL }};
-  margin: 2px;
+  border: none;
+  border-bottom: 1px solid {{ BORDER }};
+  border-radius: 0;
+  margin: 0;
+  padding: 2px;
+  spacing: 2px;
+}
+QToolBar[orientation="2"] {
+  border-bottom: none;
+  border-right: 1px solid {{ BORDER }};
 }
 QToolBar::handle:horizontal {
   image: {{ "drag_indicator" | material_icon_url(size="14,14", color=FG) }};
