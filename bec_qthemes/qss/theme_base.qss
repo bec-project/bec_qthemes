@@ -535,6 +535,13 @@ QLineEdit[readOnly="true"]:focus { border-color: {{ FOCUS_RING }}; }
 
 QLineEdit[clearButtonEnabled="true"] { padding-right: 26px; }
 QLineEdit[clearButtonEnabled="true"]:focus { padding-right: 25px; }
+/* Buttons Qt puts inside line edits (clear, actions) are not toolbar buttons */
+QLineEdit QToolButton {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+}
 QLineEdit::clear-button {
   image: {{ "close" | material_icon_url(size="16,16", color=MUTED_FG) }};
   width: 18px;
