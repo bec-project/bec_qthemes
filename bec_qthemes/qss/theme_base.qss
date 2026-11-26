@@ -1101,6 +1101,81 @@ QTableView::item:last, QTableWidget::item:last {
 }
 QTableView::item:only-one, QTableWidget::item:only-one { border-radius: {{ RADIUS_SMALL }}; }
 
+/* Grid trees (dynamic property variant="grid"): editors placed with setItemWidget fill their
+   cell edge to edge and the cells are split by thin lines, so the rows read as a table. The
+   editors drop their own box; focus brings an accent edge back, and a widget's own style sheet
+   (the red edge of an invalid device or signal) still wins. */
+QTreeView[variant="grid"]::item, QTreeWidget[variant="grid"]::item,
+QTreeView[variant="grid"]::item:first, QTreeWidget[variant="grid"]::item:first,
+QTreeView[variant="grid"]::item:last, QTreeWidget[variant="grid"]::item:last,
+QTreeView[variant="grid"]::item:only-one, QTreeWidget[variant="grid"]::item:only-one {
+  padding: 0px;
+  border-radius: 0px;
+  border: none;
+  border-right: 1px solid {{ GRID_LINE }};
+  border-bottom: 1px solid {{ GRID_LINE }};
+}
+QTreeView[variant="grid"] QComboBox, QTreeWidget[variant="grid"] QComboBox,
+QTreeView[variant="grid"] QAbstractSpinBox, QTreeWidget[variant="grid"] QAbstractSpinBox,
+QTreeView[variant="grid"] QPushButton, QTreeWidget[variant="grid"] QPushButton,
+QTreeView[variant="grid"] QLineEdit, QTreeWidget[variant="grid"] QLineEdit {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0px;
+  margin: 0px;
+}
+QTreeView[variant="grid"] QComboBox:hover, QTreeWidget[variant="grid"] QComboBox:hover,
+QTreeView[variant="grid"] QAbstractSpinBox:hover, QTreeWidget[variant="grid"] QAbstractSpinBox:hover,
+QTreeView[variant="grid"] QPushButton:hover, QTreeWidget[variant="grid"] QPushButton:hover {
+  background: {{ HOVER_BG }};
+}
+QTreeView[variant="grid"] QComboBox:focus, QTreeWidget[variant="grid"] QComboBox:focus,
+QTreeView[variant="grid"] QAbstractSpinBox:focus, QTreeWidget[variant="grid"] QAbstractSpinBox:focus,
+QTreeView[variant="grid"] QPushButton:focus, QTreeWidget[variant="grid"] QPushButton:focus,
+QTreeView[variant="grid"] QLineEdit:focus, QTreeWidget[variant="grid"] QLineEdit:focus,
+QTreeView[variant="grid"] QComboBox:on, QTreeWidget[variant="grid"] QComboBox:on {
+  border: 1px solid {{ PRIMARY }};
+}
+/* Narrow cells: less room around the text and arrow than a free-standing combo needs */
+QTreeView[variant="grid"] QComboBox, QTreeWidget[variant="grid"] QComboBox {
+  padding: 4px 22px 4px 6px;
+}
+QTreeView[variant="grid"] QComboBox::drop-down, QTreeWidget[variant="grid"] QComboBox::drop-down {
+  width: 20px;
+}
+QTreeView[variant="grid"] QComboBox QLineEdit, QTreeWidget[variant="grid"] QComboBox QLineEdit {
+  border: none;
+  background: transparent;
+}
+/* A grid tree is one table of fields: field fill and edge, so it stands out from the panel or
+   card it sits on. Listed with the cards dock selector too, which otherwise drops the frame of
+   every view inside a dock (dialogs opened from a dock included). The header band's outer
+   corners follow the rounding, so it does not poke out of the edge. */
+QTreeView[variant="grid"], QTreeWidget[variant="grid"],
+ads--CDockManager[variant="cards"] ads--CDockWidget QTreeView[variant="grid"],
+ads--CDockManager[variant="cards"] ads--CDockWidget QTreeWidget[variant="grid"] {
+  background: {{ FIELD_BG }};
+  border: 1px solid {{ FIELD_EDGE }};
+  border-radius: {{ RADIUS_SMALL }};
+}
+QTreeView[variant="grid"] QHeaderView, QTreeWidget[variant="grid"] QHeaderView {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+}
+/* Read-only cells (labels, buttons that open a dialog) start their text where the editors do.
+   Labels keep the full text colour: muted text is too faint on selected rows. A colour swatch
+   keeps its centred code. */
+QTreeView[variant="grid"] QLabel, QTreeWidget[variant="grid"] QLabel {
+  padding: 0px 7px;
+}
+QTreeView[variant="grid"] QPushButton, QTreeWidget[variant="grid"] QPushButton {
+  padding: 4px 7px;
+  text-align: left;
+}
+QTreeView[variant="grid"] ColorButtonNative, QTreeWidget[variant="grid"] ColorButtonNative {
+  text-align: center;
+}
+
 /* Frameless variants for embedded views */
 QListView[frameless="true"],
 QTreeView[frameless="true"], QTreeWidget[frameless="true"],
