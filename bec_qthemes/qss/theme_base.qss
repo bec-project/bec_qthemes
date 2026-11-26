@@ -1619,8 +1619,6 @@ ads--CDockManager[variant="compact"] ads--CDockSplitter::handle {
   margin: 0;
 }
 ads--CDockManager ads--CDockSplitter::handle { background: {{ BORDER }}; }
-ads--CDockManager ads--CDockSplitter::handle:hover { background: {{ SPLITTER_HOVER }}; }
-ads--CDockManager ads--CDockSplitter::handle:pressed { background: {{ PRIMARY }}; }
 
 /* Cards: every dock area is a soft card on a darker canvas. The global tab and title bar rules
    above stay for "compact"; everything here is scoped to "cards" so it wins. */
@@ -1629,6 +1627,27 @@ ads--CDockManager[variant="cards"] ads--CDockSplitter::handle {
   background: transparent;
   height: 8px;
   margin: 0;
+}
+/* Splitters between docks: quiet while idle, a soft accent bar on hover, the full accent while
+   dragging. The handles are 8 px in cards and 4 px in compact; the bar is 4 px in both and keeps
+   its width, so only the colour changes when the drag starts. */
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:horizontal:hover,
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:horizontal:pressed {
+  margin: 0px 2px;
+  border-radius: 2px;
+}
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:vertical:hover,
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:vertical:pressed {
+  margin: 2px 0px;
+  border-radius: 2px;
+}
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:hover,
+ads--CDockManager[variant="compact"] ads--CDockSplitter::handle:hover {
+  background: {{ SPLITTER_HOVER }};
+}
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:pressed,
+ads--CDockManager[variant="compact"] ads--CDockSplitter::handle:pressed {
+  background: {{ PRIMARY }};
 }
 ads--CDockManager[variant="cards"] ads--CDockAreaWidget {
   background: {{ CARD_SURFACE }};

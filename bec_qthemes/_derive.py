@@ -284,7 +284,7 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("SCROLL_HANDLE_PRESSED", _alpha(fg, 58 if dark else 60))
 
     # Separators between docks and panes light up when they can be dragged
-    result.setdefault("SPLITTER_HOVER", _alpha(primary, 45))
+    result.setdefault("SPLITTER_HOVER", _alpha(primary, 60 if dark else 45))
 
     # Field tints for validation states
     result.setdefault("ERROR_BG", _alpha(qcolor(result["ACCENT_EMERGENCY"]), 10 if dark else 6))
