@@ -21,7 +21,7 @@ def test_apply_theme_sets_stylesheet_palette_and_theme_object(qapp):
     assert qapp.property("theme") == "dark"
     assert isinstance(qapp.theme, Theme)
     assert qapp.theme.theme == "dark"
-    assert qapp.palette().color(QPalette.Window) == qcolor("#1e1f22")
+    assert qapp.palette().color(QPalette.Window) == qcolor("#2a2b2f")
     accents = qapp.theme.accent_colors
     assert accents.success.isValid() and accents.emergency.isValid()
 

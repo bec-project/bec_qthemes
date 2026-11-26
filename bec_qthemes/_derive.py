@@ -269,6 +269,41 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     success = qcolor(result["ACCENT_SUCCESS"])
     result.setdefault("SUCCESS_TINT_BG", _alpha(success, 10 if dark else 6))
 
+    # Soft cards: dock areas are cards on a canvas one step darker than the page (dark) or the
+    # page itself (light, where the cards are white)
+    result.setdefault("CANVAS", mix(bg, black, 0.30).name() if dark else bg.name())
+    result.setdefault("CARD_SURFACE", bg.name() if dark else card_bg.name())
+    result.setdefault("CARD_EDGE", mix(border, qcolor(result["CARD_SURFACE"]), 0.35).name())
+    # Card corners; shapes nested in a card (group box panels, the plot panel) stay smaller
+    result.setdefault("CARD_RADIUS", "8px")
+    # Item views and fields
+    result.setdefault("HEADER_FG", mix(fg, bg, 0.30).name())
+    result.setdefault("ROW_ALT", result["ALT_BG"])
+    result.setdefault("ROW_HOVER", _alpha(fg, 7 if dark else 4))
+    result.setdefault("FIELD_BG2", field_bg.name())
+    result.setdefault("FIELD_EDGE", field_bg.name() if dark else border.name())
+    result.setdefault("BTN_HOVER", mix(field_bg, fg, 0.08 if dark else 0.04).name())
+
+    # Dock drop indicators (Qt-ADS CDockOverlayCross iconColors): #AARRGGBB, no rgba()
+    def _argb(color: QColor, alpha: int) -> str:
+        c = QColor(color)
+        c.setAlpha(alpha)
+        return c.name(QColor.NameFormat.HexArgb)
+
+    card_surface = qcolor(result["CARD_SURFACE"])
+    result.setdefault(
+        "DOCK_CROSS_COLORS",
+        " ".join(
+            (
+                f"Frame={_argb(primary, 255)}",
+                f"Background={_argb(card_surface, 245)}",
+                f"Overlay={_argb(primary, 70 if dark else 55)}",
+                f"Arrow={_argb(primary, 255)}",
+                f"Shadow={_argb(black, 110 if dark else 45)}",
+            )
+        ),
+    )
+
     # Plot colors for the pyqtgraph integration
     if dark:
         result.setdefault("PLOT_BG", "#141414")
