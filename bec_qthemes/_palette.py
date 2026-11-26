@@ -41,7 +41,9 @@ def build_palette_from_mapping(mapping: dict[str, str]) -> QPalette:
     darkline = separator.darker(120)
     shadow = separator.darker(150)
 
-    link = ensure_contrast(primary, base)
+    link = (
+        qcolor(mapping["PRIMARY_FG"]) if "PRIMARY_FG" in mapping else ensure_contrast(primary, base)
+    )
 
     palette = QPalette()
     placeholder_role = getattr(QPalette, "PlaceholderText", None)

@@ -22,7 +22,7 @@ def test_apply_theme_sets_stylesheet_palette_and_theme_object(qapp):
     assert qapp.property("theme") == "dark"
     assert isinstance(qapp.theme, Theme)
     assert qapp.theme.theme == "dark"
-    assert qapp.palette().color(QPalette.Window) == qcolor("#1e1f22")
+    assert qapp.palette().color(QPalette.Window) == qcolor("#1a1c1e")
     accents = qapp.theme.accent_colors
     assert accents.success.isValid() and accents.emergency.isValid()
 
@@ -81,7 +81,7 @@ def test_theme_object_skips_non_color_tokens(qapp):
 def test_apply_theme_rereads_edited_theme_and_template_files(qapp, tmp_path):
     theme_file = tmp_path / "custom.xml"
     theme_file.write_text(
-        (THEMES_PATH / "dark.xml").read_text(encoding="utf-8").replace("#dfe1e5", "#112233"),
+        (THEMES_PATH / "dark.xml").read_text(encoding="utf-8").replace("#edeef0", "#112233"),
         encoding="utf-8",
     )
     template = tmp_path / "custom.qss"
@@ -107,7 +107,7 @@ def test_apply_theme_rereads_edited_user_theme_applied_by_name(qapp, tmp_user_th
     tmp_user_themes.mkdir(parents=True, exist_ok=True)
     user_theme = tmp_user_themes / "beamline.xml"
     user_theme.write_text(
-        (THEMES_PATH / "dark.xml").read_text(encoding="utf-8").replace("#dfe1e5", "#112233"),
+        (THEMES_PATH / "dark.xml").read_text(encoding="utf-8").replace("#edeef0", "#112233"),
         encoding="utf-8",
     )
     apply_theme("beamline")

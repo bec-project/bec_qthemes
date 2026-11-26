@@ -7,6 +7,8 @@ palette can rely on.
 
 from __future__ import annotations
 
+import sys
+
 from qtpy.QtGui import QColor
 
 from bec_qthemes._theme import ACCENT_COLORS
@@ -211,6 +213,14 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("MUTED_FG", mix(fg, bg, 0.28).name())
     result.setdefault("CONTROL_BORDER", mix(border, fg, 0.14).name())
     result.setdefault("BORDER_STRONG", mix(border, fg, 0.38).name())
+    # Popup windows (menus, combo box lists, completer lists) share one edge and one corner.
+    # macOS gives popups a translucent window (its style does so for menus and combo lists,
+    # bec_widgets for completers) and draws the window edge itself along the rounded shape, so
+    # the stylesheet draws none there. Elsewhere popups are opaque windows: corners stay square,
+    # since rounded ones would show the window behind them, and the stylesheet draws the edge.
+    on_macos = sys.platform == "darwin"
+    result.setdefault("POPUP_EDGE", "transparent" if on_macos else result["CONTROL_BORDER"])
+    result.setdefault("POPUP_RADIUS", result["RADIUS_MEDIUM"] if on_macos else "0px")
 
     # State layers: a neutral overlay, so hover and pressed read the same on every surface and
     # the foreground text stays readable.
@@ -241,8 +251,20 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
         result.setdefault(f"{prefix}_PRESSED", mix(filled, QColor("#000000"), 0.16).name())
         result.setdefault(f"{prefix}_FOCUS", mix(filled, on_color, 0.7).name())
 
-    # Focus: clearly visible against both the page and filled controls
-    result.setdefault("FOCUS_RING", ensure_contrast(primary, bg, 3.0).name())
+    # The primary colour drawn on a surface (accent text, links, tab underlines) stays readable
+    # as text on every surface a control sits on. Fills (buttons, selections, checked boxes)
+    # keep PRIMARY, which their ON_PRIMARY text is measured against.
+    surfaces = (bg, card_bg, field_bg, qcolor(result["HEADER_BG"]))
+    primary_fg = primary
+    for surface in surfaces:
+        primary_fg = ensure_contrast(primary_fg, surface, 4.5)
+    result.setdefault("PRIMARY_FG", primary_fg.name())
+
+    # Focus: clearly visible against the page, cards, fields and filled controls
+    focus_ring = primary
+    for surface in surfaces:
+        focus_ring = ensure_contrast(focus_ring, surface, 3.0)
+    result.setdefault("FOCUS_RING", focus_ring.name())
     result.setdefault("FOCUS_RING_FILLED", mix(primary, qcolor(result["ON_PRIMARY"]), 0.7).name())
 
     # Toggled surfaces: a tint of the primary color
@@ -267,6 +289,48 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("WARNING_BG", _alpha(qcolor(result["ACCENT_WARNING"]), 10 if dark else 8))
     success = qcolor(result["ACCENT_SUCCESS"])
     result.setdefault("SUCCESS_TINT_BG", _alpha(success, 10 if dark else 6))
+
+    # Soft cards: dock areas are cards on a canvas one step darker than the page (dark) or the
+    # page itself (light, where the cards are white)
+    result.setdefault("CANVAS", mix(bg, black, 0.30).name() if dark else bg.name())
+    result.setdefault("CARD_SURFACE", bg.name() if dark else card_bg.name())
+    result.setdefault("CARD_EDGE", mix(border, qcolor(result["CARD_SURFACE"]), 0.35).name())
+    # The frame around the work area: side panel, menu and status bar, and the window's toolbar
+    result.setdefault("SIDE_BG", card_bg.name())
+    result.setdefault("SIDE_FG", fg.name())
+    result.setdefault("SIDE_HOVER", result["HOVER_BG"])
+    result.setdefault("BAR_BG", card_bg.name())
+    result.setdefault("TOOL_BG", bg.name())
+    result.setdefault("FRAME_EDGE", border.name())
+    # Card corners; shapes nested in a card (group box panels, the plot panel) stay smaller
+    result.setdefault("CARD_RADIUS", "8px")
+    # Item views and fields
+    result.setdefault("HEADER_FG", mix(fg, bg, 0.30).name())
+    result.setdefault("ROW_ALT", result["ALT_BG"])
+    result.setdefault("ROW_HOVER", _alpha(fg, 7 if dark else 4))
+    result.setdefault("FIELD_BG2", field_bg.name())
+    result.setdefault("FIELD_EDGE", field_bg.name() if dark else border.name())
+    result.setdefault("BTN_HOVER", mix(field_bg, fg, 0.08 if dark else 0.04).name())
+
+    # Dock drop indicators (Qt-ADS CDockOverlayCross iconColors): #AARRGGBB, no rgba()
+    def _argb(color: QColor, alpha: int) -> str:
+        c = QColor(color)
+        c.setAlpha(alpha)
+        return c.name(QColor.NameFormat.HexArgb)
+
+    card_surface = qcolor(result["CARD_SURFACE"])
+    result.setdefault(
+        "DOCK_CROSS_COLORS",
+        " ".join(
+            (
+                f"Frame={_argb(primary, 255)}",
+                f"Background={_argb(card_surface, 245)}",
+                f"Overlay={_argb(primary, 70 if dark else 55)}",
+                f"Arrow={_argb(primary, 255)}",
+                f"Shadow={_argb(black, 110 if dark else 45)}",
+            )
+        ),
+    )
 
     # Plot colors for the pyqtgraph integration
     if dark:

@@ -90,6 +90,16 @@ Themes are flat token maps stored as XML (`bec_qthemes/themes/*.xml`). Core toke
 `ACCENT_*`, `RADIUS_*`. Everything else (`HOVER_BG`, `FOCUS_RING`, `DISABLED_*`, `ALT_BG`, plot
 colors, ...) is derived automatically by `bec_qthemes._derive.normalize_mapping` and can be overridden per theme.
 
+`PRIMARY` is the fill of buttons, selections and checked boxes. Where the primary colour is drawn
+on a surface instead (accent text, links, tab underlines, marks in custom widgets), use
+`PRIMARY_FG`: the same hue, lifted until it reads at 4.5:1 on the page, cards, fields and headers.
+Widgets read it with `QApplication.instance().theme.color("PRIMARY_FG")`.
+
+The frame around the work area has its own tokens: `SIDE_BG`, `SIDE_FG` and `SIDE_HOVER` for the
+side panel, `BAR_BG` for the menu and status bar, `TOOL_BG` for the window's toolbar and
+`FRAME_EDGE` for the lines between them. A theme that leaves them out gets the card, page, text and
+border colours.
+
 The stylesheet template (`bec_qthemes/qss/theme_base.qss`) references tokens as `{{ TOKEN }}` and
 material icons as `{{ "name" | material_icon_url(size="16,16", color=FG) }}` — see
 [MATERIAL_ICONS_USAGE.md](MATERIAL_ICONS_USAGE.md).
