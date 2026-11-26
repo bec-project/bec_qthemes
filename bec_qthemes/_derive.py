@@ -279,8 +279,22 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("CARD_RADIUS", "8px")
     # Item views and fields
     result.setdefault("HEADER_FG", mix(fg, bg, 0.30).name())
+    # Column header band of trees and tables: translucent, so it is one step off any surface
+    result.setdefault("HEADER_BAND_BG", _alpha(fg, 10 if dark else 8))
+    result.setdefault("HEADER_SEPARATOR", _alpha(fg, 16 if dark else 14))
     result.setdefault("ROW_ALT", result["ALT_BG"])
     result.setdefault("ROW_HOVER", _alpha(fg, 7 if dark else 4))
+    # Tree rows use opaque tints: Qt paints a tree's ::item background twice per cell (row pass
+    # and delegate) but its ::branch area once, so a translucent fill comes out uneven
+    surface = qcolor(result["CARD_SURFACE"])
+    result.setdefault("TREE_HOVER_BG", mix(surface, fg, 0.07 if dark else 0.04).name())
+    result.setdefault("TREE_SELECTED_BG", mix(surface, primary, 0.26 if dark else 0.18).name())
+    result.setdefault(
+        "TREE_SELECTED_HOVER_BG", mix(surface, primary, 0.32 if dark else 0.24).name()
+    )
+    result.setdefault(
+        "TREE_SELECTED_INACTIVE_BG", mix(surface, primary, 0.17 if dark else 0.12).name()
+    )
     result.setdefault("FIELD_BG2", field_bg.name())
     result.setdefault("FIELD_EDGE", field_bg.name() if dark else border.name())
     result.setdefault("BTN_HOVER", mix(field_bg, fg, 0.08 if dark else 0.04).name())
