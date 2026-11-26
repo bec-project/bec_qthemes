@@ -252,8 +252,9 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("TOGGLE_PRESSED_BG", _alpha(primary, 46 if dark else 30))
     result.setdefault("TOGGLE_BORDER", _alpha(primary, 60))
 
-    # Tracks of sliders, progress bars and the like
-    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.14).name())
+    # Tracks of sliders, progress bars and the like; they must still read on the
+    # tinted panel behind the cards, which is close to FIELD_BG in light themes
+    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.24).name())
 
     # Scroll bars: translucent, so they sit quietly on any surface
     result.setdefault("SCROLL_HANDLE", _alpha(fg, 26 if dark else 28))
@@ -302,6 +303,15 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
                 f"Shadow={_argb(black, 110 if dark else 45)}",
             )
         ),
+    )
+    # Group boxes: a panel sunk from the card towards the canvas, with a soft edge, so it is clear
+    # which controls belong to it (in light the panel is the canvas colour)
+    result.setdefault(
+        "PANEL_BG",
+        mix(qcolor(result["CARD_SURFACE"]), qcolor(result["CANVAS"]), 0.6 if dark else 1.0).name(),
+    )
+    result.setdefault(
+        "PANEL_EDGE", mix(qcolor(result["PANEL_BG"]), fg, 0.10 if dark else 0.09).name()
     )
 
     # Plot colors for the pyqtgraph integration
