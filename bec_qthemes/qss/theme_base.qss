@@ -13,7 +13,7 @@
      focus    -> 2px ring FOCUS_RING. The padding shrinks by the extra pixel,
                  so nothing moves when the ring appears
      toggled  -> tint TOGGLE_BG on tool buttons, solid PRIMARY on push buttons
-     selected -> solid PRIMARY with ON_PRIMARY text
+     selected -> solid PRIMARY with ON_PRIMARY text; tree rows get an opaque PRIMARY tint
      disabled -> DISABLED_FG / DISABLED_BG / DISABLED_BORDER, on every variant
    ===================================================================== */
 
@@ -988,46 +988,55 @@ QTreeView, QTreeWidget {
   border-radius: {{ RADIUS_MEDIUM }};
   outline: 0;
   alternate-background-color: {{ ROW_ALT }};
-  selection-background-color: {{ PRIMARY }};
-  selection-color: {{ ON_PRIMARY }};
+  selection-background-color: {{ TREE_SELECTED_BG }};
+  selection-color: {{ FG }};
+  /* The ::branch rules below paint the indentation, nothing else does */
+  show-decoration-selected: 0;
 }
+/* Rows are tinted, not filled: item widgets (editors, colour buttons) stay readable on them,
+   and the tint runs through the indentation (::branch) so the row reads as one bar */
 QTreeView::item, QTreeWidget::item {
   background: transparent;
   border: none;
   padding: 0px 2px;
   min-height: 24px;
 }
-QTreeView::item:hover, QTreeWidget::item:hover {
-  background: {{ ROW_HOVER }};
+QTreeView::item:hover, QTreeWidget::item:hover,
+QTreeView::branch:hover, QTreeWidget::branch:hover {
+  background: {{ TREE_HOVER_BG }};
   color: {{ FG }};
 }
-QTreeView::item:selected, QTreeWidget::item:selected {
-  background: {{ PRIMARY }};
-  color: {{ ON_PRIMARY }};
+QTreeView::item:selected, QTreeWidget::item:selected,
+QTreeView::branch:selected, QTreeWidget::branch:selected {
+  background: {{ TREE_SELECTED_BG }};
+  color: {{ FG }};
 }
-QTreeView::item:selected:hover, QTreeWidget::item:selected:hover {
-  background: {{ PRIMARY_HOVER }};
+QTreeView::item:selected:hover, QTreeWidget::item:selected:hover,
+QTreeView::branch:selected:hover, QTreeWidget::branch:selected:hover {
+  background: {{ TREE_SELECTED_HOVER_BG }};
 }
-QTreeView::item:selected:!active, QTreeWidget::item:selected:!active {
-  background: {{ PRIMARY }};
-  color: {{ ON_PRIMARY }};
+QTreeView::item:selected:!active, QTreeWidget::item:selected:!active,
+QTreeView::branch:selected:!active, QTreeWidget::branch:selected:!active {
+  background: {{ TREE_SELECTED_INACTIVE_BG }};
+  color: {{ FG }};
 }
-/* The selection reads as one rounded bar across the row */
-QTreeView::item:first, QTreeWidget::item:first {
-  border-top-left-radius: {{ RADIUS_SMALL }};
-  border-bottom-left-radius: {{ RADIUS_SMALL }};
-}
+/* Rounded ends only at the true ends of the row: the left end is the indentation, unless the
+   tree draws none for its top-level rows */
 QTreeView::item:last, QTreeWidget::item:last {
   border-top-right-radius: {{ RADIUS_SMALL }};
   border-bottom-right-radius: {{ RADIUS_SMALL }};
 }
-QTreeView::item:only-one, QTreeWidget::item:only-one { border-radius: {{ RADIUS_SMALL }}; }
+QTreeView[rootIsDecorated="false"]::item:first, QTreeWidget[rootIsDecorated="false"]::item:first {
+  border-top-left-radius: {{ RADIUS_SMALL }};
+  border-bottom-left-radius: {{ RADIUS_SMALL }};
+}
+QTreeView[rootIsDecorated="false"]::item:only-one,
+QTreeWidget[rootIsDecorated="false"]::item:only-one { border-radius: {{ RADIUS_SMALL }}; }
 
 QTreeView::branch, QTreeWidget::branch {
   background: transparent;
   border: none;
 }
-QTreeView::branch:selected, QTreeWidget::branch:selected { background: {{ PRIMARY }}; }
 QTreeView::branch:closed:has-children,
 QTreeWidget::branch:closed:has-children {
   image: {{ "chevron_right" | material_icon_url(size="14,14", color=MUTED_FG) }};
@@ -1037,28 +1046,16 @@ QTreeWidget::branch:open:has-children {
   image: {{ "expand_more" | material_icon_url(size="14,14", color=MUTED_FG) }};
 }
 QTreeView::branch:closed:has-children:hover,
-QTreeWidget::branch:closed:has-children:hover {
+QTreeWidget::branch:closed:has-children:hover,
+QTreeView::branch:selected:closed:has-children,
+QTreeWidget::branch:selected:closed:has-children {
   image: {{ "chevron_right" | material_icon_url(size="14,14", color=FG) }};
 }
 QTreeView::branch:open:has-children:hover,
-QTreeWidget::branch:open:has-children:hover {
-  image: {{ "expand_more" | material_icon_url(size="14,14", color=FG) }};
-}
-QTreeView::branch:selected:closed:has-children,
-QTreeWidget::branch:selected:closed:has-children {
-  image: {{ "chevron_right" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
-}
+QTreeWidget::branch:open:has-children:hover,
 QTreeView::branch:selected:open:has-children,
 QTreeWidget::branch:selected:open:has-children {
-  image: {{ "expand_more" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
-}
-QTreeView::branch:selected:!active:closed:has-children,
-QTreeWidget::branch:selected:!active:closed:has-children {
-  image: {{ "chevron_right" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
-}
-QTreeView::branch:selected:!active:open:has-children,
-QTreeWidget::branch:selected:!active:open:has-children {
-  image: {{ "expand_more" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
+  image: {{ "expand_more" | material_icon_url(size="14,14", color=FG) }};
 }
 
 QTableView, QTableWidget {
@@ -1125,33 +1122,72 @@ QHeaderView::section:horizontal { border-bottom: 1px solid {{ BORDER }}; }
 QHeaderView::section:vertical { border-right: 1px solid {{ BORDER }}; }
 QHeaderView::section:hover { background: {{ HOVER_BG }}; color: {{ FG }}; }
 QHeaderView::section:pressed { background: {{ PRESSED_BG }}; color: {{ FG }}; }
-/* Column headers of trees and tables: one filled band with rounded ends */
-QTreeView QHeaderView::section, QTreeWidget QHeaderView::section,
+/* Column headers of trees and tables: a band of their own, a translucent step from whatever
+   surface the view sits on (card or panel), with thin column separators and one straight line
+   under it. In a table with a row header the sections draw the band (each painted once), so it
+   ends with the last column; trees and tables without a row header hand it to the header
+   itself, further down. The :horizontal states keep these rules above the general ones. */
+QTreeView QHeaderView::section:horizontal, QTreeWidget QHeaderView::section:horizontal,
 QTableView QHeaderView::section:horizontal, QTableWidget QHeaderView::section:horizontal {
-  background: {{ HEADER_BG }};
+  background: {{ HEADER_BAND_BG }};
   color: {{ HEADER_FG }};
   border: none;
-  padding: 4px 6px;
-  font-weight: 600;
+  border-right: 1px solid {{ HEADER_SEPARATOR }};
+  border-bottom: 1px solid {{ BORDER }};
+  border-radius: 0px;
 }
-QTreeView QHeaderView::section:hover, QTreeWidget QHeaderView::section:hover,
+QTreeView QHeaderView::section:horizontal:last, QTreeWidget QHeaderView::section:horizontal:last,
+QTableView QHeaderView::section:horizontal:last,
+QTableWidget QHeaderView::section:horizontal:last,
+QTreeView QHeaderView::section:horizontal:only-one,
+QTreeWidget QHeaderView::section:horizontal:only-one,
+QTableView QHeaderView::section:horizontal:only-one,
+QTableWidget QHeaderView::section:horizontal:only-one {
+  border-right: none;
+}
+/* A table's last section takes the view's rounded top-right corner (its radius minus the 1px
+   frame). Its top-left corner belongs to the corner button, which carries the band there. */
+QTableView QHeaderView::section:horizontal:last,
+QTableWidget QHeaderView::section:horizontal:last,
+QTableView QHeaderView::section:horizontal:only-one,
+QTableWidget QHeaderView::section:horizontal:only-one {
+  border-top-right-radius: 7px;
+}
+QTreeView QHeaderView::section:horizontal:hover, QTreeWidget QHeaderView::section:horizontal:hover,
 QTableView QHeaderView::section:horizontal:hover,
 QTableWidget QHeaderView::section:horizontal:hover,
-QTreeView QHeaderView::section:pressed, QTreeWidget QHeaderView::section:pressed,
+QTreeView QHeaderView::section:horizontal:pressed,
+QTreeWidget QHeaderView::section:horizontal:pressed,
 QTableView QHeaderView::section:horizontal:pressed,
 QTableWidget QHeaderView::section:horizontal:pressed {
-  background: {{ HEADER_BG }};
+  background: {{ HEADER_BAND_BG }};
   color: {{ FG }};
 }
-QHeaderView::section:horizontal:first {
-  border-top-left-radius: {{ RADIUS_SMALL }};
-  border-bottom-left-radius: {{ RADIUS_SMALL }};
+/* Where the column header is the view's only header (trees, and tables marked
+   rowHeader="hidden"), the header itself paints the band and the line under it: the band then
+   keeps the view's rounded top corners whatever column is scrolled into them, and runs to the
+   right edge when the last column ends early. Its sections only add the separators. */
+QTreeView QHeaderView, QTreeWidget QHeaderView,
+QTableView[rowHeader="hidden"] QHeaderView, QTableWidget[rowHeader="hidden"] QHeaderView {
+  background: {{ HEADER_BAND_BG }};
+  border-bottom: 1px solid {{ BORDER }};
+  border-top-left-radius: 7px;
+  border-top-right-radius: 7px;
 }
-QHeaderView::section:horizontal:last {
-  border-top-right-radius: {{ RADIUS_SMALL }};
-  border-bottom-right-radius: {{ RADIUS_SMALL }};
+QTreeView QHeaderView::section:horizontal, QTreeWidget QHeaderView::section:horizontal,
+QTreeView QHeaderView::section:horizontal:hover, QTreeWidget QHeaderView::section:horizontal:hover,
+QTreeView QHeaderView::section:horizontal:pressed,
+QTreeWidget QHeaderView::section:horizontal:pressed,
+QTableView[rowHeader="hidden"] QHeaderView::section:horizontal,
+QTableWidget[rowHeader="hidden"] QHeaderView::section:horizontal,
+QTableView[rowHeader="hidden"] QHeaderView::section:horizontal:hover,
+QTableWidget[rowHeader="hidden"] QHeaderView::section:horizontal:hover,
+QTableView[rowHeader="hidden"] QHeaderView::section:horizontal:pressed,
+QTableWidget[rowHeader="hidden"] QHeaderView::section:horizontal:pressed {
+  background: transparent;
+  border-bottom: none;
+  border-top-right-radius: 0px;
 }
-QHeaderView::section:horizontal:only-one { border-radius: {{ RADIUS_SMALL }}; }
 QHeaderView::down-arrow {
   image: {{ "keyboard_arrow_down" | material_icon_url(size="14,14", color=FG) }};
   width: 14px;
@@ -1164,11 +1200,13 @@ QHeaderView::up-arrow {
   height: 14px;
   subcontrol-position: center right;
 }
+/* The corner button starts a table's header band and takes the view's rounded top-left corner. */
 QTableCornerButton::section {
-  background: transparent;
+  background: {{ HEADER_BAND_BG }};
   border: none;
   border-bottom: 1px solid {{ BORDER }};
-  border-right: 1px solid {{ BORDER }};
+  border-right: 1px solid {{ HEADER_SEPARATOR }};
+  border-top-left-radius: 7px;
 }
 
 /* ---------------------------------------------------------------------
