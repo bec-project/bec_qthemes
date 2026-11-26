@@ -1315,23 +1315,31 @@ QTabBar QToolButton:pressed { background: {{ BUTTON_PRESSED_BG }}; }
 /* ---------------------------------------------------------------------
    Containers
    --------------------------------------------------------------------- */
+/* Group boxes as tinted panels: a fill sunk from the card and a soft edge, title inside */
 QGroupBox {
-  font-weight: bold;
-  background: transparent;
-  border: 1px solid {{ BORDER }};
-  border-radius: {{ RADIUS_MEDIUM }};
-  margin-top: 8px;
-  padding: 2px 1px 1px 1px;
+  font-weight: 600;
+  background: {{ PANEL_BG }};
+  border: 1px solid {{ PANEL_EDGE }};
+  border-radius: {{ RADIUS_SMALL }};
+  margin-top: 0px;
+  padding: 30px 8px 8px 8px;
 }
 QGroupBox::title {
-  subcontrol-origin: margin;
+  subcontrol-origin: padding;
   subcontrol-position: top left;
-  left: 7px;
-  margin: 0 2px 0 3px;
-  background-color: {{ BG }};
+  left: 12px;
+  top: 9px;
+  padding: 0px;
+  margin: 0px;
+  background: transparent;
   color: {{ FG }};
 }
-QGroupBox:flat { border-color: transparent; }
+QGroupBox:flat { background: transparent; border: none; }
+/* Foldable group boxes (bec_widgets CollapsibleGroupBox): the flat one is a section inside a
+   form, so it lines up with the form instead of insetting like a panel */
+QGroupBox[collapsible="true"][flat="true"] { padding: 28px 0px 0px 0px; border-radius: 0px; }
+QGroupBox[collapsible="true"][flat="true"]::title { left: 0px; top: 6px; }
+QGroupBox[collapsible="true"] > QToolButton#CollapsibleGroupBoxToggle { padding: 1px; }
 QGroupBox::indicator {
   width: 16px;
   height: 16px;
