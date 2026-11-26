@@ -39,6 +39,8 @@
   <color name="FRAME_EDGE">#b8bbc4</color>
   <color name="SIDE_FG">#161a20</color>
   <color name="SIDE_HOVER">rgba(15, 23, 42, 26)</color>
+  <color name="PANEL_BG">#f4f5f8</color>
+  <color name="PANEL_EDGE">#d5d7dd</color>
   <color name="RADIUS_SMALL">6px</color>
   <color name="RADIUS_MEDIUM">8px</color>
   <color name="RADIUS_LARGE">12px</color>

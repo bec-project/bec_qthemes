@@ -159,6 +159,19 @@ def test_checkbox_styles_only_its_indicator(qapp, qtbot):
 
 
 @pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize("surface", ["BG", "CARD_BG", "CARD_SURFACE", "FIELD_BG", "PANEL_BG"])
+def test_switched_off_track_stands_out_from_every_surface(theme, surface):
+    mapping = tokens(theme)
+    assert contrast_ratio(QColor(mapping["SWITCH_OFF_BG"]), QColor(mapping[surface])) >= 3.0
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_switched_off_track_carries_a_white_thumb(theme):
+    mapping = tokens(theme)
+    assert contrast_ratio(QColor(mapping["SWITCH_OFF_BG"]), QColor(mapping["ON_PRIMARY"])) >= 3.0
+
+
+@pytest.mark.parametrize("theme", THEMES)
 def test_primary_text_contrast_has_headroom_for_antialiasing(theme):
     mapping = tokens(theme)
     assert contrast_ratio(QColor(mapping["PRIMARY"]), QColor(mapping["ON_PRIMARY"])) >= 4.7

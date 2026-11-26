@@ -273,8 +273,10 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("TOGGLE_PRESSED_BG", _alpha(primary, 46 if dark else 30))
     result.setdefault("TOGGLE_BORDER", _alpha(primary, 60))
 
-    # Tracks of sliders, progress bars and the like
-    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.14).name())
+    # Tracks of sliders, progress bars and the like; they must still read on the
+    # tinted panel behind the cards, which is close to FIELD_BG in light themes. The light
+    # step is the darkest that keeps a primary or success mark on the track at 3:1.
+    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.25).name())
 
     # Scroll bars: translucent, so they sit quietly on any surface
     result.setdefault("SCROLL_HANDLE", _alpha(fg, 26 if dark else 28))
@@ -331,6 +333,22 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
             )
         ),
     )
+    # Group boxes: a panel sunk from the card towards the canvas, with a soft edge, so it is clear
+    # which controls belong to it (in light the panel is the canvas colour)
+    result.setdefault(
+        "PANEL_BG",
+        mix(qcolor(result["CARD_SURFACE"]), qcolor(result["CANVAS"]), 0.6 if dark else 1.0).name(),
+    )
+    result.setdefault(
+        "PANEL_EDGE", mix(qcolor(result["PANEL_BG"]), fg, 0.10 if dark else 0.09).name()
+    )
+
+    # Track of a switch that is off: clear as a shape on the page, cards, fields and group boxes,
+    # and dark enough for its white thumb
+    switch_off = qcolor(result["TRACK_BG"])
+    for key in ("BG", "CARD_BG", "CARD_SURFACE", "FIELD_BG", "PANEL_BG"):
+        switch_off = ensure_contrast(switch_off, qcolor(result[key]), 3.0)
+    result.setdefault("SWITCH_OFF_BG", switch_off.name())
 
     # Plot colors for the pyqtgraph integration
     if dark:
