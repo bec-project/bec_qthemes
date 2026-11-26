@@ -2,7 +2,7 @@
 
 import pytest
 from qtpy.QtGui import QColor
-from qtpy.QtWidgets import QCheckBox, QLineEdit, QPushButton
+from qtpy.QtWidgets import QCheckBox, QLineEdit, QMenuBar, QPushButton, QStatusBar, QToolBar
 
 from bec_qthemes import apply_theme
 from bec_qthemes._derive import contrast_ratio, ensure_contrast, normalize_mapping, qcolor
@@ -27,6 +27,9 @@ def tokens(theme: str) -> dict[str, str]:
         ("BG", "FG"),
         ("CARD_BG", "FG"),
         ("BG", "MUTED_FG"),
+        ("SIDE_BG", "SIDE_FG"),
+        ("BAR_BG", "FG"),
+        ("TOOL_BG", "FG"),
     ],
 )
 def test_filled_controls_carry_readable_text(theme, background, foreground):
@@ -50,9 +53,24 @@ def test_filled_controls_stay_readable_while_interacting(theme, background, fore
 
 
 @pytest.mark.parametrize("theme", THEMES)
-def test_focus_ring_stands_out_from_the_page(theme):
+@pytest.mark.parametrize("surface", ["BG", "CARD_BG", "FIELD_BG", "HEADER_BG"])
+def test_focus_ring_stands_out_from_every_surface(theme, surface):
     mapping = tokens(theme)
-    assert contrast_ratio(QColor(mapping["FOCUS_RING"]), QColor(mapping["BG"])) >= 3.0
+    assert contrast_ratio(QColor(mapping["FOCUS_RING"]), QColor(mapping[surface])) >= 3.0
+
+
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize("surface", ["BG", "CARD_BG", "FIELD_BG", "HEADER_BG"])
+def test_primary_on_a_surface_reads_as_text(theme, surface):
+    mapping = tokens(theme)
+    assert contrast_ratio(QColor(mapping["PRIMARY_FG"]), QColor(mapping[surface])) >= 4.5
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_primary_fill_keeps_its_colour(theme):
+    """Only the foreground token is lifted, so white text on primary buttons keeps its contrast."""
+    _, raw = read_theme_xml(THEMES_PATH / f"{theme}.xml")
+    assert tokens(theme)["PRIMARY"] == raw["PRIMARY"]
 
 
 def test_ensure_contrast_reaches_the_target_and_keeps_passing_colors():
@@ -67,6 +85,30 @@ def test_explicit_tokens_override_derived_ones():
     mapping = normalize_mapping({"BG": "#101010", "HOVER_BG": "#123456", "FOCUS_RING": "#ff0000"})
     assert mapping["HOVER_BG"] == "#123456"
     assert mapping["FOCUS_RING"] == "#ff0000"
+
+
+def test_frame_tokens_default_to_the_page_and_card_colours():
+    mapping = normalize_mapping({"BG": "#101010", "CARD_BG": "#202020", "FG": "#eeeeee"})
+    assert (mapping["SIDE_BG"], mapping["BAR_BG"], mapping["TOOL_BG"]) == (
+        "#202020",
+        "#202020",
+        "#101010",
+    )
+    assert mapping["SIDE_FG"] == "#eeeeee"
+    assert mapping["SIDE_HOVER"] == mapping["HOVER_BG"]
+    assert mapping["FRAME_EDGE"] == mapping["BORDER"]
+
+
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize(
+    "factory, token", [(QMenuBar, "BAR_BG"), (QStatusBar, "BAR_BG"), (QToolBar, "TOOL_BG")]
+)
+def test_window_bars_show_the_frame_colours(qapp, qtbot, theme, factory, token):
+    apply_theme(theme)
+    bar = factory()
+    qtbot.addWidget(bar)
+    bar.resize(200, 30)
+    assert _pixel(bar, x=150) == qapp.theme.color(token).name()
 
 
 @pytest.mark.parametrize("theme", THEMES)
