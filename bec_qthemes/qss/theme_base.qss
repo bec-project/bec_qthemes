@@ -1648,6 +1648,15 @@ ads--CDockManager[variant="cards"] ads--CDockWidget QAbstractScrollArea { border
 ads--CDockManager[variant="cards"] ads--CDockWidget > QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {
   background: transparent;
 }
+/* Plots in cards: an inset rounded panel, so the plot reads as its own surface in the card */
+ads--CDockManager[variant="cards"] QFrame[variant="plot_background"] {
+  margin: 4px 6px 6px 6px;
+  border: none;
+  border-radius: {{ RADIUS_SMALL }};
+}
+ads--CDockManager[variant="cards"] QFrame[variant="plot_background"] > * {
+  border-radius: {{ RADIUS_SMALL }};
+}
 ads--CDockManager[variant="cards"] ads--CDockWidget QTreeView,
 ads--CDockManager[variant="cards"] ads--CDockWidget QTableView { background: transparent; }
 
