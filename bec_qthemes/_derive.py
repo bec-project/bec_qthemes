@@ -282,6 +282,8 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     # Column header band of trees and tables: translucent, so it is one step off any surface
     result.setdefault("HEADER_BAND_BG", _alpha(fg, 10 if dark else 8))
     result.setdefault("HEADER_SEPARATOR", _alpha(fg, 16 if dark else 14))
+    # Cell lines of grid trees (variant="grid"), where editors fill their cells
+    result.setdefault("GRID_LINE", _alpha(fg, 14 if dark else 12))
     result.setdefault("ROW_ALT", result["ALT_BG"])
     result.setdefault("ROW_HOVER", _alpha(fg, 7 if dark else 4))
     # Tree rows use opaque tints: Qt paints a tree's ::item background twice per cell (row pass
