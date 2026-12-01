@@ -5,6 +5,7 @@ from __future__ import annotations
 import platform
 import re
 
+from bec_material_icons import material_icon_svg
 from qtpy.QtCore import QCoreApplication, qVersion
 from qtpy.QtGui import QColor
 
@@ -52,48 +53,6 @@ def _get_theme_cache_key() -> str:
 _PATH_MEMO: dict[str, str] = {}
 
 
-def _apply_color_and_rotate(svg_data: str, color: str | None, rotate: int) -> str:
-    """Helper to apply color and rotation to raw SVG data."""
-    # Using XML parser for a more robust implementation.
-    import xml.etree.ElementTree as ET
-
-    try:
-        svg_data = re.sub(r'\sxmlns="[^"]+"', "", svg_data, count=1)
-        root = ET.fromstring(svg_data)
-
-        if color:
-            root.set("fill", color)
-
-        if rotate:
-            transform = root.get("transform", "")
-            # remove existing rotate
-            transform = re.sub(r"rotate\s*\([^)]+\)", "", transform).strip()
-            new_rotate = f"rotate({rotate}, 12, 12)"
-            if transform:
-                transform = f"{transform} {new_rotate}"
-            else:
-                transform = new_rotate
-            root.set("transform", transform)
-
-        # ET.tostring returns bytes, so we decode it.
-        return ET.tostring(root, encoding="unicode")
-    except ET.ParseError as e:
-        _logger.warning(f"Could not parse SVG with XML parser: {e}. Falling back to regex.")
-        # Fallback to regex for SVGs that the XML parser can't handle
-        if color:
-            if 'fill="' in svg_data:
-                svg_data = re.sub(r'fill=".*?"', f'fill="{color}"', svg_data)
-            else:
-                svg_data = svg_data.replace("<svg ", f'<svg fill="{color}" ', 1)
-        if rotate:
-            transform_attr = f'transform="rotate({rotate}, 12, 12)"'
-            if 'transform="' in svg_data:
-                svg_data = re.sub(r'transform=".*?"', transform_attr, svg_data)
-            else:
-                svg_data = svg_data.replace("<svg ", f"<svg {transform_attr} ", 1)
-        return svg_data
-
-
 qt_version = qVersion()
 
 if qt_version is None:
@@ -119,7 +78,7 @@ def _get_material_icon():
     global _material_icon, _MATERIAL_ICONS_AVAILABLE
     if _MATERIAL_ICONS_AVAILABLE is None:
         try:
-            from bec_qthemes._icon.material_icons import material_icon
+            from bec_material_icons import material_icon
 
             _material_icon = material_icon
             _MATERIAL_ICONS_AVAILABLE = True
@@ -194,17 +153,9 @@ def url(color_val, id: str, rotate: int = 0) -> str:
             _PATH_MEMO[memo_key] = path_str
             return f"url({path_str})"
 
-        # Load built-in svg resource map only when needed
-        from bec_qthemes._color import Color
-        from bec_qthemes._icon.svg_util import Svg
-
         try:
-            svg = Svg(id)
-            if color_str:
-                svg.colored(Color(color_str))
-            if rotate:
-                svg.rotate(rotate)
-            svg_data = str(svg)
+            # filled=True prefers the filled variant and falls back to the outlined one
+            svg_data = material_icon_svg(id, color=color_str, rotate=rotate, filled=True)
         except KeyError:
             _logger.error(f"Unknown SVG resource id: {id}")
             return ""
@@ -241,35 +192,9 @@ def corner(corner_shape: str, size: str) -> str:
 # --- New SVG-based material icon pipeline (no PNG buffer) ---
 
 
-# Module-level caches for material icon JSON data
-_ICONS_DATA: dict | None = None
-_ICONS_FILLED_DATA: dict | None = None
-
-
-def _load_icons_json() -> tuple[dict, dict]:
-    """Load material icons JSON once and cache in memory."""
-    global _ICONS_DATA, _ICONS_FILLED_DATA
-    if _ICONS_DATA is not None and _ICONS_FILLED_DATA is not None:
-        return _ICONS_DATA, _ICONS_FILLED_DATA
-    import json
-    import os
-
-    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    icons_file = os.path.join(base_dir, "style", "svg", "all_material_icons.json")
-    icons_filled_file = os.path.join(base_dir, "style", "svg", "all_material_icons_filled.json")
-    with open(icons_file, "r", encoding="utf-8") as f:
-        _ICONS_DATA = json.loads(f.read())
-    try:
-        with open(icons_filled_file, "r", encoding="utf-8") as f:
-            _ICONS_FILLED_DATA = json.loads(f.read())
-    except Exception:
-        _ICONS_FILLED_DATA = {}
-    return _ICONS_DATA, _ICONS_FILLED_DATA
-
-
 def material_icon_url(icon_name: str | int | float, **kwargs) -> str:
     """
-    Generate a material icon directly as an SVG file (no PNG buffer) from the up-to-date JSON,
+    Generate a material icon directly as an SVG file (no PNG buffer) from bec_material_icons,
     and return its file path wrapped in url() for QSS usage.
 
     Usage in QSS templates:
@@ -324,30 +249,12 @@ def material_icon_url(icon_name: str | int | float, **kwargs) -> str:
             _PATH_MEMO[memo_key] = path_str
             return f"url({path_str})"
 
-        # Load material icons data from in-memory cache
-        icons_data, icons_filled_data = _load_icons_json()
-
-        # Select icon data
-        if filled and icon_name in icons_filled_data:
-            svg_data = icons_filled_data.get(icon_name) or icons_data[icon_name]
-        else:
-            svg_data = icons_data[icon_name]
-
-        # Normalize and enforce width/height attributes on the root <svg>
-        import re
-
-        if re.search(r'\swidth="[^"]*"', svg_data):
-            svg_data = re.sub(r'\swidth="[^"]*"', f' width="{width}"', svg_data, count=1)
-        else:
-            svg_data = svg_data.replace("<svg ", f'<svg width="{width}" ', 1)
-        if re.search(r'\sheight="[^"]*"', svg_data):
-            svg_data = re.sub(r'\sheight="[^"]*"', f' height="{height}"', svg_data, count=1)
-        else:
-            svg_data = svg_data.replace("<svg ", f'<svg height="{height}" ', 1)
-
-        # Apply color and rotation
-        svg_data = _apply_color_and_rotate(
-            svg_data, color=str(color_str) if color_str else None, rotate=rotate
+        svg_data = material_icon_svg(
+            icon_name,
+            size=(width, height),
+            color=str(color_str) if color_str else None,
+            rotate=rotate,
+            filled=filled,
         )
 
         # Write out and memoize
