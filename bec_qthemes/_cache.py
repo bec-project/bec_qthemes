@@ -8,8 +8,7 @@ This clears:
   - <repo>/.cache/bec_qthemes/v<version>/<theme_key>/material_icons_svg
 - In-memory memo tables and lru_caches used by:
   - bec_qthemes._template.filter
-  - bec_qthemes._icon.material_icons
-  - bec_qthemes._icon.svg_util
+  - bec_material_icons (icon tables)
 
 New options:
 - purge=True will remove entire theme cache folders (when a theme_key is provided) or the
@@ -111,42 +110,15 @@ def _clear_memory() -> None:
     try:
         from bec_qthemes._template import filter as template_filter
 
-        try:
-            template_filter._PATH_MEMO.clear()
-        except Exception:
-            pass
-        # Reset JSON icon caches so they reload if needed
-        try:
-            template_filter._ICONS_DATA = None  # type: ignore[attr-defined]
-            template_filter._ICONS_FILLED_DATA = None  # type: ignore[attr-defined]
-        except Exception:
-            pass
+        template_filter._PATH_MEMO.clear()
     except Exception:
         pass
 
-    # Material icons JSON lru_caches
+    # Material icon tables
     try:
-        from bec_qthemes._icon import material_icons as mi
+        from bec_material_icons import clear_icon_cache
 
-        try:
-            mi._material_icons.cache_clear()  # type: ignore[attr-defined]
-        except Exception:
-            pass
-        try:
-            mi._material_icons_filled.cache_clear()  # type: ignore[attr-defined]
-        except Exception:
-            pass
-    except Exception:
-        pass
-
-    # SVG resources lru_cache
-    try:
-        from bec_qthemes._icon import svg_util as su
-
-        try:
-            su._svg_resources.cache_clear()  # type: ignore[attr-defined]
-        except Exception:
-            pass
+        clear_icon_cache()
     except Exception:
         pass
 
