@@ -252,8 +252,9 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("TOGGLE_PRESSED_BG", _alpha(primary, 46 if dark else 30))
     result.setdefault("TOGGLE_BORDER", _alpha(primary, 60))
 
-    # Tracks of sliders, progress bars and the like
-    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.14).name())
+    # Tracks of sliders, progress bars and the like; they must still read on the
+    # tinted panel behind the cards, which is close to FIELD_BG in light themes
+    result.setdefault("TRACK_BG", mix(field_bg, fg, 0.18 if dark else 0.24).name())
 
     # Scroll bars: translucent, so they sit quietly on any surface
     result.setdefault("SCROLL_HANDLE", _alpha(fg, 26 if dark else 28))
@@ -268,6 +269,66 @@ def normalize_mapping(mapping: dict[str, str]) -> dict[str, str]:
     result.setdefault("WARNING_BG", _alpha(qcolor(result["ACCENT_WARNING"]), 10 if dark else 8))
     success = qcolor(result["ACCENT_SUCCESS"])
     result.setdefault("SUCCESS_TINT_BG", _alpha(success, 10 if dark else 6))
+
+    # Soft cards: dock areas are cards on a canvas one step darker than the page (dark) or the
+    # page itself (light, where the cards are white)
+    result.setdefault("CANVAS", mix(bg, black, 0.30).name() if dark else bg.name())
+    result.setdefault("CARD_SURFACE", bg.name() if dark else card_bg.name())
+    result.setdefault("CARD_EDGE", mix(border, qcolor(result["CARD_SURFACE"]), 0.35).name())
+    # Card corners; shapes nested in a card (group box panels, the plot panel) stay smaller
+    result.setdefault("CARD_RADIUS", "8px")
+    # Item views and fields
+    result.setdefault("HEADER_FG", mix(fg, bg, 0.30).name())
+    # Column header band of trees and tables: translucent, so it is one step off any surface
+    result.setdefault("HEADER_BAND_BG", _alpha(fg, 10 if dark else 8))
+    result.setdefault("HEADER_SEPARATOR", _alpha(fg, 16 if dark else 14))
+    # Cell lines of grid trees (variant="grid"), where editors fill their cells
+    result.setdefault("GRID_LINE", _alpha(fg, 14 if dark else 12))
+    result.setdefault("ROW_ALT", result["ALT_BG"])
+    result.setdefault("ROW_HOVER", _alpha(fg, 7 if dark else 4))
+    # Tree rows use opaque tints: Qt paints a tree's ::item background twice per cell (row pass
+    # and delegate) but its ::branch area once, so a translucent fill comes out uneven
+    surface = qcolor(result["CARD_SURFACE"])
+    result.setdefault("TREE_HOVER_BG", mix(surface, fg, 0.07 if dark else 0.04).name())
+    result.setdefault("TREE_SELECTED_BG", mix(surface, primary, 0.26 if dark else 0.18).name())
+    result.setdefault(
+        "TREE_SELECTED_HOVER_BG", mix(surface, primary, 0.32 if dark else 0.24).name()
+    )
+    result.setdefault(
+        "TREE_SELECTED_INACTIVE_BG", mix(surface, primary, 0.17 if dark else 0.12).name()
+    )
+    result.setdefault("FIELD_BG2", field_bg.name())
+    result.setdefault("FIELD_EDGE", field_bg.name() if dark else border.name())
+    result.setdefault("BTN_HOVER", mix(field_bg, fg, 0.08 if dark else 0.04).name())
+
+    # Dock drop indicators (Qt-ADS CDockOverlayCross iconColors): #AARRGGBB, no rgba()
+    def _argb(color: QColor, alpha: int) -> str:
+        c = QColor(color)
+        c.setAlpha(alpha)
+        return c.name(QColor.NameFormat.HexArgb)
+
+    card_surface = qcolor(result["CARD_SURFACE"])
+    result.setdefault(
+        "DOCK_CROSS_COLORS",
+        " ".join(
+            (
+                f"Frame={_argb(primary, 255)}",
+                f"Background={_argb(card_surface, 245)}",
+                f"Overlay={_argb(primary, 70 if dark else 55)}",
+                f"Arrow={_argb(primary, 255)}",
+                f"Shadow={_argb(black, 110 if dark else 45)}",
+            )
+        ),
+    )
+    # Group boxes: a panel sunk from the card towards the canvas, with a soft edge, so it is clear
+    # which controls belong to it (in light the panel is the canvas colour)
+    result.setdefault(
+        "PANEL_BG",
+        mix(qcolor(result["CARD_SURFACE"]), qcolor(result["CANVAS"]), 0.6 if dark else 1.0).name(),
+    )
+    result.setdefault(
+        "PANEL_EDGE", mix(qcolor(result["PANEL_BG"]), fg, 0.10 if dark else 0.09).name()
+    )
 
     # Plot colors for the pyqtgraph integration
     if dark:
