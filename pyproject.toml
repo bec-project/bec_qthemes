@@ -6,23 +6,32 @@ build-backend = "hatchling.build"
 name = "bec_qthemes"
 version = "1.3.7"
 description = "BEC Qt themes"
+readme = "README.md"
+license = "BSD-3-Clause AND MIT"
+license-files = ["LICENSE", "THIRD-PARTY-LICENCES"]
 requires-python = ">=3.11"
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["qtpy~=2.4", "bec_lib>=3.107.1", "bec_material_icons~=0.1"]
+dependencies = ["qtpy~=2.4", "bec_material_icons~=0.1"]
 
 [project.optional-dependencies]
 dev = [
-    "black~=24.0",
-    "isort~=5.13, >=5.13.2",
+    "black>=26,<27",
+    "isort>=5.13, <10.0",
     "coverage~=7.0",
-    "pylint~=3.0",
+    "pyqtgraph>=0.13",
+    "PySide6>=6.8",
+    "pytest~=8.0",
     "pytest-random-order~=1.1",
     "pytest-qt~=4.4",
 ]
+
+[project.scripts]
+bec-qthemes-gallery = "bec_qthemes.gallery.app:main"
+bec-qthemes-editor = "bec_qthemes.editor.theme_widget:main"
 
 [project.urls]
 "Bug Tracker" = "https://github.com/bec-project/bec_qthemes/issues"
@@ -30,7 +39,7 @@ Homepage = "https://github.com/bec-project/bec_qthemes"
 changelog = "https://github.com/bec-project/bec_qthemes/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
-include = ["*"]
+packages = ["bec_qthemes"]
 
 [tool.isort]
 profile = "black"
@@ -41,18 +50,6 @@ include_trailing_comma = true
 [tool.black]
 line-length = 100
 skip-magic-trailing-comma = true
-
-[tool.pylint.basic]
-# Good variable names regexes, separated by a comma. If names match any regex,
-# they will always be accepted
-good-names-rgxs = [
-    ".*scanID.*",
-    ".*RID.*",
-    ".*pointID.*",
-    ".*ID.*",
-    ".*_2D.*",
-    ".*_1D.*",
-]
 
 [tool.semantic_release]
 build_command = "python -m build"

@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<theme name="dark" mode="dark">
+  <color name="PRIMARY">#3f6bdc</color>
+  <color name="PRIMARY_LIGHT">#7c9ff0</color>
+  <color name="PRIMARY_DARK">#3459bd</color>
+  <color name="ON_PRIMARY">#ffffff</color>
+  <color name="BG">#1e1f22</color>
+  <color name="CARD_BG">#2b2c2f</color>
+  <color name="FIELD_BG">#26272a</color>
+  <color name="ALT_BG">#2d2e32</color>
+  <color name="HEADER_BG">#323337</color>
+  <color name="BUTTON_BG">#2b2c2f</color>
+  <color name="FG">#dfe1e5</color>
+  <color name="BORDER">#3f4044</color>
+  <color name="SEPARATOR">#35363a</color>
+  <color name="ACCENT_DEFAULT">#40B6E0</color>
+  <color name="ACCENT_HIGHLIGHT">#DB5860</color>
+  <color name="ACCENT_WARNING">#EDA200</color>
+  <color name="ACCENT_EMERGENCY">#EA6C65</color>
+  <color name="ACCENT_SUCCESS">#59A869</color>
+  <color name="ON_EMERGENCY">#151517</color>
+  <color name="ON_SUCCESS">#12190f</color>
+  <color name="RADIUS_SMALL">6px</color>
+  <color name="RADIUS_MEDIUM">8px</color>
+  <color name="RADIUS_LARGE">12px</color>
+  <color name="CONTRAST_FACTOR">1.00</color>
+</theme>
