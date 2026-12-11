@@ -57,9 +57,9 @@ formatter:
   stage: Formatter
   needs: []
   script:
-    - pip install black isort
-    - isort --check --diff ./
-    - black --check --diff --color ./
+    - pip install ruff~=0.17.0
+    - ruff format --check --diff ./
+    - ruff check --diff ./
   rules:
     - if: $CI_PROJECT_PATH == "bec/bec_qthemes"
 

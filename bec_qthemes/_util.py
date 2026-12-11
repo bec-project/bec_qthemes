@@ -8,8 +8,9 @@ import operator as ope
 import re
 from pathlib import Path
 
-import bec_qthemes
 from bec_lib.service_config import ServiceConfig
+
+import bec_qthemes
 
 # greater_equal and less_equal must be evaluated before greater and less.
 _OPERATORS = {"==": ope.eq, "!=": ope.ne, ">=": ope.ge, "<=": ope.le, ">": ope.gt, "<": ope.lt}

@@ -188,7 +188,7 @@ class Color:
         r, g, b, a = self.rgba.r, self.rgba.g, self.rgba.b, self.rgba.a
         hex_color = f"{math.floor(r):02x}{math.floor(g):02x}{math.floor(b):02x}"
         if a != 1:
-            hex_color += f"{math.floor(a*255):02x}"
+            hex_color += f"{math.floor(a * 255):02x}"
         return hex_color
 
     def to_hex_argb(self) -> str:
@@ -201,7 +201,7 @@ class Color:
             str: Hex converted from Color object.
         """
         r, g, b, a = self.rgba.r, self.rgba.g, self.rgba.b, self.rgba.a
-        hex_color = "" if a == 1 else f"{math.floor(a*255):02x}"
+        hex_color = "" if a == 1 else f"{math.floor(a * 255):02x}"
         hex_color += f"{math.floor(r):02x}{math.floor(g):02x}{math.floor(b):02x}"
         return hex_color
 

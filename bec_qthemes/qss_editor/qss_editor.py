@@ -798,7 +798,7 @@ class ThemeWidget(QWidget):
         self.contrast_val_lbl.setMinimumWidth(48)
 
         def _cchg(v: int):
-            self.contrast_val_lbl.setText(f"{v/100:.2f}x")
+            self.contrast_val_lbl.setText(f"{v / 100:.2f}x")
             # Any change recomputes derived colors live
             self._recompute_auto_vars(apply_now=True)
 
@@ -1183,7 +1183,7 @@ class ThemeWidget(QWidget):
             if val:
                 mapping[name] = val
         try:
-            mapping["CONTRAST_FACTOR"] = f"{self.contrast_slider.value()/100:.2f}"
+            mapping["CONTRAST_FACTOR"] = f"{self.contrast_slider.value() / 100:.2f}"
         except Exception:
             mapping["CONTRAST_FACTOR"] = "1.00"
         return mapping
@@ -1239,7 +1239,7 @@ class ThemeWidget(QWidget):
             cf_int = max(50, min(200, int(round(cf * 100))))
             self.contrast_slider.blockSignals(True)
             self.contrast_slider.setValue(cf_int)
-            self.contrast_val_lbl.setText(f"{cf_int/100:.2f}x")
+            self.contrast_val_lbl.setText(f"{cf_int / 100:.2f}x")
             self.contrast_slider.blockSignals(False)
         except Exception:
             pass
@@ -1248,7 +1248,7 @@ class ThemeWidget(QWidget):
             self.apply_theme()
 
     def _new_theme(self):
-        base = f"New Theme {len(self._theme_files)+1}"
+        base = f"New Theme {len(self._theme_files) + 1}"
         mapping = {
             "PRIMARY": "#3b82f6",
             "PRIMARY_LIGHT": "#60a5fa",
