@@ -16,12 +16,11 @@ dependencies = ["qtpy~=2.4", "bec_lib>=3.107.1", "bec_material_icons~=0.1"]
 
 [project.optional-dependencies]
 dev = [
-    "black~=24.0",
-    "isort~=5.13, >=5.13.2",
     "coverage~=7.0",
     "pylint~=3.0",
     "pytest-random-order~=1.1",
     "pytest-qt~=4.4",
+    "ruff~=0.17.0",
 ]
 
 [project.urls]
@@ -32,15 +31,18 @@ changelog = "https://github.com/bec-project/bec_qthemes/blob/main/CHANGELOG.md"
 [tool.hatch.build.targets.wheel]
 include = ["*"]
 
-[tool.isort]
-profile = "black"
-line_length = 100
-multi_line_output = 3
-include_trailing_comma = true
-
-[tool.black]
+[tool.ruff]
 line-length = 100
+
+[tool.ruff.format]
 skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+select = ["I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bec_qthemes"]
+split-on-trailing-comma = false
 
 [tool.pylint.basic]
 # Good variable names regexes, separated by a comma. If names match any regex,

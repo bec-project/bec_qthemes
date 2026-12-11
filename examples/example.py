@@ -590,7 +590,7 @@ def page_containers():
     big_widget = QWidget()
     big_layout = QVBoxLayout(big_widget)
     for i in range(10):
-        big_layout.addWidget(QPushButton(f"Button {i+1}"))
+        big_layout.addWidget(QPushButton(f"Button {i + 1}"))
     sa = QScrollArea()
     sa.setWidget(big_widget)
     sa.setWidgetResizable(True)
@@ -618,13 +618,13 @@ def page_model_views():
     # Item-based widgets
     lw = QListWidget()
     for i in range(5):
-        QListWidgetItem(f"Item {i+1}", lw)
+        QListWidgetItem(f"Item {i + 1}", lw)
 
     tw = QTreeWidget()
     tw.setHeaderLabels(["Name", "Value"])
     root = QTreeWidgetItem(["Root", "—"])
     for i in range(3):
-        QTreeWidgetItem(root, [f"Child {i+1}", str(i)])
+        QTreeWidgetItem(root, [f"Child {i + 1}", str(i)])
     tw.addTopLevelItem(root)
     tw.expandAll()
 
@@ -876,7 +876,7 @@ class WidgetZooWindow(QMainWindow):
         )
         lw = QListWidget()
         for i in range(8):
-            QListWidgetItem(f"Dock Item {i+1}", lw)
+            QListWidgetItem(f"Dock Item {i + 1}", lw)
         dock.setWidget(lw)
         self.addDockWidget(Qt.RightDockWidgetArea, dock)
 
@@ -930,7 +930,7 @@ class WidgetZooWindow(QMainWindow):
         )
         log = QPlainTextEdit()
         log.setReadOnly(True)
-        log.setPlainText("\n".join([f"[info] Sample log line {i+1}" for i in range(12)]))
+        log.setPlainText("\n".join([f"[info] Sample log line {i + 1}" for i in range(12)]))
         log_dock.setWidget(log)
         self.addDockWidget(Qt.BottomDockWidgetArea, log_dock)
 
