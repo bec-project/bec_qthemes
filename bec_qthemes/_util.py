@@ -1,129 +1,72 @@
-"""Utility methods for qthemes."""
+"""Shared utilities: string replacement, cache locations, package version."""
 
 from __future__ import annotations
 
-import inspect
-import logging
-import operator as ope
 import re
+from functools import lru_cache
 from pathlib import Path
 
-from bec_lib.service_config import ServiceConfig
 
-import bec_qthemes
+@lru_cache(maxsize=1)
+def package_version() -> str:
+    """Return the installed bec_qthemes version (``0.0.0`` when unavailable)."""
+    try:
+        from importlib.metadata import version
 
-# greater_equal and less_equal must be evaluated before greater and less.
-_OPERATORS = {"==": ope.eq, "!=": ope.ne, ">=": ope.ge, "<=": ope.le, ">": ope.gt, "<": ope.lt}
+        return version("bec_qthemes")
+    except Exception:
+        return "0.0.0"
 
 
 def multi_replace(target: str, replacements: dict[str, str]) -> str:
-    """Given a string and a replacement map, it returns the replaced string.
+    """Replace every key of ``replacements`` in ``target`` in a single pass.
 
     See https://gist.github.com/bgusach/a967e0587d6e01e889fd1d776c5f3729.
-
-    Args:
-        target: String to execute replacements on.
-        replacements: Replacement dictionary {value to find: value to replace}.
-
-    Returns:
-        str: Target string that replaced with `replacements`.
     """
-    if len(replacements) == 0:
+    if not replacements:
         return target
-
     replacements_sorted = sorted(replacements, key=len, reverse=True)
-    replacements_escaped = [re.escape(i) for i in replacements_sorted]
-    pattern = re.compile("|".join(replacements_escaped))
+    pattern = re.compile("|".join(re.escape(key) for key in replacements_sorted))
     return pattern.sub(lambda match: replacements[match.group()], target)
 
 
-def get_logger(logger_name: str) -> logging.Logger:
-    """Return the logger with the name specified by logger_name arg.
-
-    Args:
-        logger_name: The name of logger.
-
-    Returns:
-        Logger reformatted for this package.
-    """
-    logger = logging.getLogger(logger_name)
-    logger.propagate = False
-    logger.setLevel(logging.INFO)
-    ch = logging.StreamHandler()
-    ch.setFormatter(logging.Formatter("[%(name)s] [%(levelname)s] %(message)s"))
-    logger.addHandler(ch)
-    return logger
+def sanitize_key(name: str) -> str:
+    """Return a filesystem-safe key (lowercase, spaces -> ``-``, strip invalid)."""
+    name = name.strip().lower().replace(" ", "-")
+    name = re.sub(r"[^a-z0-9._-]", "_", name)
+    name = re.sub(r"_+", "_", name).strip("_.-")
+    return name or "default"
 
 
-def get_cash_root_path(version: str) -> Path:
-    """Return the cache root dir path inside the repository folder.
+@lru_cache(maxsize=1)
+def _cache_base_path() -> Path:
+    """Return the base directory for bec_qthemes caches.
 
-    Previously this used the user's home directory (e.g. ~/.cache). Now it is placed under
-    the repository root so artifacts are local to the project checkout.
-    Layout: <repo>/.cache/bec_qthemes/v<version>
-    """
-    service_config = ServiceConfig(config_name="client")
-    default_path = Path(service_config.model.widgets_settings.base_path)
-    default_path = default_path.expanduser()  # Expand ~ to user home if present
-    return default_path / ".cache" / "bec_qthemes" / f"v{version}"
-
-
-def get_qthemes_root_path() -> Path:
-    """Return the qthemes package root path.
-
-    Returns:
-        qthemes package root path.
-    """
-    return Path(inspect.getfile(bec_qthemes)).parent
-
-
-def _compare_v(v1: str, operator: str, v2: str) -> bool:
-    """Comparing two versions."""
-    v1_list, v2_list = (tuple(map(int, (v.split(".")))) for v in (v1, v2))
-    return _OPERATORS[operator](v1_list, v2_list)
-
-
-def analyze_version_str(target_version: str, version_text: str) -> bool:
-    """Analyze text comparing versions."""
-    for operator in _OPERATORS:
-        if operator not in version_text:
-            continue
-        version = version_text.replace(operator, "")
-        return _compare_v(target_version, operator, version)
-    raise AssertionError("Text comparing versions is wrong.")
-
-
-# --- New helper: read project version from pyproject.toml ---
-
-
-def get_project_version_from_pyproject() -> str:
-    """Return the project version declared in pyproject.toml.
-
-    Looks for [project] version in the repository's pyproject.toml. Falls back to
-    bec_qthemes.__version__ and then to "0.0.0" if not found.
+    When bec_lib is available, the location comes from the client ServiceConfig
+    (so caches land in the writable per-deployment location, e.g. on NFS-mounted
+    beamline nodes). Without bec_lib the user home is used, keeping the package
+    usable standalone.
     """
     try:
-        pkg_root = Path(inspect.getfile(bec_qthemes)).parent
-        repo_root = pkg_root.parent
-        pyproject = repo_root / "pyproject.toml"
-        if pyproject.is_file():
-            text = pyproject.read_text(encoding="utf-8", errors="ignore")
-            # Find the [project] table and capture its version = "..."
-            # Use a simple state machine to avoid wrong matches in other sections.
-            in_project = False
-            for line in text.splitlines():
-                stripped = line.strip()
-                if stripped.startswith("[") and stripped.endswith("]"):
-                    in_project = stripped.lower() == "[project]"
-                    continue
-                if in_project and stripped.lower().startswith("version"):
-                    m = re.search(r'version\s*=\s*"([^"]+)"', stripped)
-                    if m:
-                        return m.group(1).strip()
-        # Fallbacks
-        v = getattr(bec_qthemes, "__version__", None)
-        if isinstance(v, str) and v:
-            return v
+        from bec_lib.service_config import ServiceConfig
+
+        base = Path(ServiceConfig(config_name="client").model.widgets_settings.base_path)
+        return base.expanduser()
     except Exception:
-        pass
-    return "0.0.0"
+        return Path.home()
+
+
+def get_cache_root_path(version: str) -> Path:
+    """Return the versioned cache root for generated SVG assets.
+
+    The directory also carries the icon package version: new icon sources must not be
+    shadowed by SVG files cached from an older bec_material_icons.
+    """
+    from bec_material_icons import __version__ as icons_version
+
+    return _cache_base_path() / ".cache" / "bec_qthemes" / f"v{version}-icons{icons_version}"
+
+
+def user_themes_dir() -> Path:
+    """Directory for user-created themes (the editor writes here, never into the package)."""
+    return Path.home() / ".config" / "bec_qthemes" / "themes"

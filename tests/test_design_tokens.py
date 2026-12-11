@@ -1,0 +1,116 @@
+"""The design contract of the built-in themes: readable text and visible focus in every state."""
+
+import pytest
+from qtpy.QtGui import QColor
+from qtpy.QtWidgets import QCheckBox, QLineEdit, QPushButton
+
+from bec_qthemes import apply_theme
+from bec_qthemes._derive import contrast_ratio, ensure_contrast, normalize_mapping
+from bec_qthemes._render import render_qss
+from bec_qthemes._theme_io import QSS_PATH, THEMES_PATH, read_theme_xml
+
+THEMES = ["dark", "light"]
+
+
+def tokens(theme: str) -> dict[str, str]:
+    _, mapping = read_theme_xml(THEMES_PATH / f"{theme}.xml")
+    return normalize_mapping(mapping)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize(
+    "background, foreground",
+    [
+        ("PRIMARY", "ON_PRIMARY"),
+        ("DANGER_BG", "ON_DANGER_BG"),
+        ("SUCCESS_BG", "ON_SUCCESS_BG"),
+        ("BG", "FG"),
+        ("CARD_BG", "FG"),
+        ("BG", "MUTED_FG"),
+    ],
+)
+def test_filled_controls_carry_readable_text(theme, background, foreground):
+    mapping = tokens(theme)
+    assert contrast_ratio(QColor(mapping[background]), QColor(mapping[foreground])) >= 4.5
+
+
+@pytest.mark.parametrize("theme", THEMES)
+@pytest.mark.parametrize(
+    "background, foreground",
+    [
+        ("PRIMARY_HOVER", "ON_PRIMARY"),
+        ("PRIMARY_PRESSED", "ON_PRIMARY"),
+        ("DANGER_HOVER", "ON_DANGER_BG"),
+        ("SUCCESS_HOVER", "ON_SUCCESS_BG"),
+    ],
+)
+def test_filled_controls_stay_readable_while_interacting(theme, background, foreground):
+    mapping = tokens(theme)
+    assert contrast_ratio(QColor(mapping[background]), QColor(mapping[foreground])) >= 3.8
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_focus_ring_stands_out_from_the_page(theme):
+    mapping = tokens(theme)
+    assert contrast_ratio(QColor(mapping["FOCUS_RING"]), QColor(mapping["BG"])) >= 3.0
+
+
+def test_ensure_contrast_reaches_the_target_and_keeps_passing_colors():
+    white = QColor("#ffffff")
+    fixed = ensure_contrast(QColor("#59A869"), white)
+    assert contrast_ratio(fixed, white) >= 4.5
+    passing = QColor("#1f7a63")
+    assert ensure_contrast(passing, white) == passing
+
+
+def test_explicit_tokens_override_derived_ones():
+    mapping = normalize_mapping({"BG": "#101010", "HOVER_BG": "#123456", "FOCUS_RING": "#ff0000"})
+    assert mapping["HOVER_BG"] == "#123456"
+    assert mapping["FOCUS_RING"] == "#ff0000"
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_stylesheet_renders_without_missing_tokens(theme):
+    rendered = render_qss(tokens(theme), QSS_PATH.read_text(encoding="utf-8"))
+    assert "{{" not in rendered and "%%" not in rendered
+
+
+def _pixel(widget, x=10):
+    image = widget.grab().toImage()
+    return image.pixelColor(x, image.height() // 2).name()
+
+
+@pytest.mark.parametrize("variant", ["primary", "danger", "success", "outline"])
+def test_disabled_buttons_lose_their_color(qapp, qtbot, variant):
+    apply_theme("dark")
+    button = QPushButton("Run")
+    qtbot.addWidget(button)
+    button.setProperty("variant", variant)
+    button.resize(80, 30)
+    button.setEnabled(False)
+    assert _pixel(button) == qapp.theme.color("DISABLED_BG").name()
+
+
+@pytest.mark.parametrize(
+    "factory", [lambda: QLineEdit("x"), lambda: QPushButton("x")], ids=["edit", "button"]
+)
+def test_focus_ring_does_not_change_the_size_hint(qapp, qtbot, factory):
+    apply_theme("dark")
+    widget = factory()
+    qtbot.addWidget(widget)
+    widget.show()
+    qtbot.waitExposed(widget)
+    before = widget.sizeHint()
+    widget.setFocus()
+    qapp.processEvents()
+    assert widget.sizeHint() == before
+
+
+def test_checkbox_styles_only_its_indicator(qapp, qtbot):
+    """A subcontrol rule written the wrong way round would frame the whole widget."""
+    apply_theme("dark")
+    box = QCheckBox("Relative")
+    qtbot.addWidget(box)
+    box.resize(160, 30)
+    image = box.grab().toImage()
+    assert image.pixelColor(box.width() - 2, 2).name() == qapp.palette().window().color().name()
