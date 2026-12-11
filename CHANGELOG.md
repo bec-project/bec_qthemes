@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v1.4.0 (2026-12-11)
+
+### Features
+
+- Use bec_material_icons for material icons
+  ([`ae07a54`](https://github.com/bec-project/bec_qthemes/commit/ae07a5436d2fef463987c767d6faeb5a4a650f66))
+
+
 ## v1.3.7 (2026-10-06)
 
 ### Bug Fixes
