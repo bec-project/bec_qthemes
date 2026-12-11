@@ -13,7 +13,7 @@
      focus    -> 2px ring FOCUS_RING. The padding shrinks by the extra pixel,
                  so nothing moves when the ring appears
      toggled  -> tint TOGGLE_BG on tool buttons, solid PRIMARY on push buttons
-     selected -> solid PRIMARY with ON_PRIMARY text
+     selected -> solid PRIMARY with ON_PRIMARY text; tree rows get an opaque PRIMARY tint
      disabled -> DISABLED_FG / DISABLED_BG / DISABLED_BORDER, on every variant
    ===================================================================== */
 
@@ -112,11 +112,13 @@ QPushButton {
   color: {{ FG }};
   border: 1px solid {{ CONTROL_BORDER }};
   border-radius: {{ RADIUS_SMALL }};
-  padding: 4px 10px;
+  padding: 5px 12px;
+  min-height: 18px;
 }
 QPushButton:hover {
-  background: {{ BUTTON_HOVER_BG }};
-  border-color: {{ BORDER_STRONG }};
+  background: {{ BTN_HOVER }};
+  border-color: {{ CONTROL_BORDER }};
+  color: {{ FG }};
 }
 QPushButton:pressed {
   background: {{ BUTTON_PRESSED_BG }};
@@ -124,7 +126,7 @@ QPushButton:pressed {
 }
 QPushButton:focus {
   border: 2px solid {{ FOCUS_RING }};
-  padding: 3px 9px;
+  padding: 4px 11px;
 }
 
 /* Filled: default, toggled and primary */
@@ -140,6 +142,7 @@ QPushButton:checked:hover,
 QPushButton[variant="primary"]:hover {
   background: {{ PRIMARY_HOVER }};
   border-color: {{ PRIMARY_HOVER }};
+  color: {{ ON_PRIMARY }};
 }
 QPushButton:default:pressed,
 QPushButton:checked:pressed,
@@ -151,7 +154,7 @@ QPushButton:default:focus,
 QPushButton:checked:focus,
 QPushButton[variant="primary"]:focus {
   border: 2px solid {{ FOCUS_RING_FILLED }};
-  padding: 3px 9px;
+  padding: 4px 11px;
 }
 
 /* Variants via dynamic property `variant` */
@@ -170,7 +173,7 @@ QPushButton[variant="outline"]:pressed {
 }
 QPushButton[variant="outline"]:focus {
   border: 2px solid {{ FOCUS_RING }};
-  padding: 3px 9px;
+  padding: 4px 11px;
 }
 
 QPushButton[variant="ghost"] {
@@ -182,7 +185,7 @@ QPushButton[variant="ghost"]:hover { background: {{ HOVER_BG }}; border-color: t
 QPushButton[variant="ghost"]:pressed { background: {{ PRESSED_BG }}; border-color: transparent; }
 QPushButton[variant="ghost"]:focus {
   border: 2px solid {{ FOCUS_RING }};
-  padding: 3px 9px;
+  padding: 4px 11px;
 }
 
 QPushButton[variant="title"] {
@@ -208,6 +211,7 @@ QPushButton[variant="danger"] {
 QPushButton[variant="danger"]:hover {
   background: {{ DANGER_HOVER }};
   border-color: {{ DANGER_HOVER }};
+  color: {{ ON_DANGER_BG }};
 }
 QPushButton[variant="danger"]:pressed {
   background: {{ DANGER_PRESSED }};
@@ -215,7 +219,7 @@ QPushButton[variant="danger"]:pressed {
 }
 QPushButton[variant="danger"]:focus {
   border: 2px solid {{ DANGER_FOCUS }};
-  padding: 3px 9px;
+  padding: 4px 11px;
 }
 QPushButton[variant="success"] {
   background: {{ SUCCESS_BG }};
@@ -225,6 +229,7 @@ QPushButton[variant="success"] {
 QPushButton[variant="success"]:hover {
   background: {{ SUCCESS_HOVER }};
   border-color: {{ SUCCESS_HOVER }};
+  color: {{ ON_SUCCESS_BG }};
 }
 QPushButton[variant="success"]:pressed {
   background: {{ SUCCESS_PRESSED }};
@@ -232,7 +237,7 @@ QPushButton[variant="success"]:pressed {
 }
 QPushButton[variant="success"]:focus {
   border: 2px solid {{ SUCCESS_FOCUS }};
-  padding: 3px 9px;
+  padding: 4px 11px;
 }
 
 /* Checked state must survive the variant rules above (equal specificity) */
@@ -246,6 +251,7 @@ QPushButton[variant="outline"]:checked:hover,
 QPushButton[variant="ghost"]:checked:hover {
   background: {{ PRIMARY_HOVER }};
   border-color: {{ PRIMARY_HOVER }};
+  color: {{ ON_PRIMARY }};
 }
 
 /* Disabled comes last: it must win over every filled state and variant */
@@ -430,20 +436,20 @@ QToolButton[popupMode="2"]::menu-indicator:disabled {
    QComboBox
    --------------------------------------------------------------------- */
 QComboBox {
-  background: {{ FIELD_BG }};
+  background: {{ FIELD_BG2 }};
   color: {{ FG }};
-  border: 1px solid {{ CONTROL_BORDER }};
+  border: 1px solid {{ FIELD_EDGE }};
   border-radius: {{ RADIUS_SMALL }};
-  padding: 3px 28px 3px 6px;
+  padding: 4px 28px 4px 8px;
   min-height: 20px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
-QComboBox:hover { border-color: {{ BORDER_STRONG }}; }
+QComboBox:hover { border-color: {{ BORDER }}; }
 QComboBox:focus,
 QComboBox:on {
   border: 2px solid {{ FOCUS_RING }};
-  padding: 2px 27px 2px 5px;
+  padding: 3px 27px 3px 7px;
 }
 QComboBox:disabled {
   color: {{ DISABLED_FG }};
@@ -451,7 +457,7 @@ QComboBox:disabled {
   border-color: {{ DISABLED_BORDER }};
 }
 
-QComboBox:editable { background: {{ FIELD_BG }}; }
+QComboBox:editable { background: {{ FIELD_BG2 }}; }
 QComboBox:editable QLineEdit,
 QComboBox:editable QLineEdit:focus,
 QComboBox:editable QLineEdit:hover {
@@ -504,19 +510,19 @@ QComboBox QAbstractItemView {
    Line edits & text editors
    --------------------------------------------------------------------- */
 QLineEdit {
-  background: {{ FIELD_BG }};
+  background: {{ FIELD_BG2 }};
   color: {{ FG }};
-  border: 1px solid {{ CONTROL_BORDER }};
+  border: 1px solid {{ FIELD_EDGE }};
   border-radius: {{ RADIUS_SMALL }};
-  padding: 3px 6px;
+  padding: 5px 8px;
   min-height: 20px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
-QLineEdit:hover { border-color: {{ BORDER_STRONG }}; }
+QLineEdit:hover { border-color: {{ BORDER }}; }
 QLineEdit:focus {
   border: 2px solid {{ FOCUS_RING }};
-  padding: 2px 5px;
+  padding: 4px 7px;
 }
 QLineEdit:disabled {
   color: {{ DISABLED_FG }};
@@ -621,20 +627,20 @@ QListView QLineEdit:focus {
    Spin boxes (QAbstractSpinBox: QSpinBox, QDoubleSpinBox, date/time edits)
    --------------------------------------------------------------------- */
 QAbstractSpinBox {
-  background: {{ FIELD_BG }};
+  background: {{ FIELD_BG2 }};
   color: {{ FG }};
-  border: 1px solid {{ CONTROL_BORDER }};
+  border: 1px solid {{ FIELD_EDGE }};
   border-radius: {{ RADIUS_SMALL }};
-  padding: 3px 2px 3px 6px;
+  padding: 4px 2px 4px 6px;
   min-height: 20px;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
 QAbstractSpinBox[buttonSymbols="2"] { padding-right: 6px; }
-QAbstractSpinBox:hover { border-color: {{ BORDER_STRONG }}; }
+QAbstractSpinBox:hover { border-color: {{ BORDER }}; }
 QAbstractSpinBox:focus {
   border: 2px solid {{ FOCUS_RING }};
-  padding: 2px 1px 2px 5px;
+  padding: 3px 1px 3px 5px;
 }
 QAbstractSpinBox[buttonSymbols="2"]:focus { padding-right: 5px; }
 QAbstractSpinBox:disabled {
@@ -915,8 +921,8 @@ QScrollBar {
   background: transparent;
   border-radius: 3px;
 }
-QScrollBar:vertical { width: 10px; margin: 2px; }
-QScrollBar:horizontal { height: 10px; margin: 2px; }
+QScrollBar:vertical { width: 8px; margin: 4px 1px 4px 1px; }
+QScrollBar:horizontal { height: 8px; margin: 1px 4px 1px 4px; }
 QScrollBar::groove { background: transparent; border: none; }
 
 QScrollBar::handle:vertical {
@@ -930,7 +936,7 @@ QScrollBar::handle:horizontal {
   border-radius: 3px;
 }
 QScrollBar::handle:vertical:hover,
-QScrollBar::handle:horizontal:hover { background: {{ SCROLL_HANDLE_HOVER }}; }
+QScrollBar::handle:horizontal:hover { background: {{ MUTED_FG }}; }
 QScrollBar::handle:vertical:pressed,
 QScrollBar::handle:horizontal:pressed { background: {{ SCROLL_HANDLE_PRESSED }}; }
 
@@ -953,7 +959,7 @@ QListView, QListWidget {
   border-radius: {{ RADIUS_MEDIUM }};
   outline: 0;
   padding: 2px;
-  alternate-background-color: {{ ALT_BG }};
+  alternate-background-color: {{ ROW_ALT }};
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
 }
@@ -964,7 +970,7 @@ QListView::item {
   padding: 2px 6px;
   min-height: 20px;
 }
-QListView::item:hover { background: {{ HOVER_BG }}; }
+QListView::item:hover { background: {{ ROW_HOVER }}; color: {{ FG }}; }
 QListView::item:selected {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
@@ -981,34 +987,56 @@ QTreeView, QTreeWidget {
   border: 1px solid {{ BORDER }};
   border-radius: {{ RADIUS_MEDIUM }};
   outline: 0;
-  alternate-background-color: {{ ALT_BG }};
-  selection-background-color: {{ PRIMARY }};
-  selection-color: {{ ON_PRIMARY }};
+  alternate-background-color: {{ ROW_ALT }};
+  selection-background-color: {{ TREE_SELECTED_BG }};
+  selection-color: {{ FG }};
+  /* The ::branch rules below paint the indentation, nothing else does */
+  show-decoration-selected: 0;
 }
+/* Rows are tinted, not filled: item widgets (editors, colour buttons) stay readable on them,
+   and the tint runs through the indentation (::branch) so the row reads as one bar */
 QTreeView::item, QTreeWidget::item {
   background: transparent;
   border: none;
-  padding: 2px 6px;
-  min-height: 20px;
+  padding: 0px 2px;
+  min-height: 24px;
 }
-QTreeView::item:hover, QTreeWidget::item:hover { background: {{ HOVER_BG }}; }
-QTreeView::item:selected, QTreeWidget::item:selected {
-  background: {{ PRIMARY }};
-  color: {{ ON_PRIMARY }};
+QTreeView::item:hover, QTreeWidget::item:hover,
+QTreeView::branch:hover, QTreeWidget::branch:hover {
+  background: {{ TREE_HOVER_BG }};
+  color: {{ FG }};
 }
-QTreeView::item:selected:hover, QTreeWidget::item:selected:hover {
-  background: {{ PRIMARY_HOVER }};
+QTreeView::item:selected, QTreeWidget::item:selected,
+QTreeView::branch:selected, QTreeWidget::branch:selected {
+  background: {{ TREE_SELECTED_BG }};
+  color: {{ FG }};
 }
-QTreeView::item:selected:!active, QTreeWidget::item:selected:!active {
-  background: {{ PRIMARY }};
-  color: {{ ON_PRIMARY }};
+QTreeView::item:selected:hover, QTreeWidget::item:selected:hover,
+QTreeView::branch:selected:hover, QTreeWidget::branch:selected:hover {
+  background: {{ TREE_SELECTED_HOVER_BG }};
 }
+QTreeView::item:selected:!active, QTreeWidget::item:selected:!active,
+QTreeView::branch:selected:!active, QTreeWidget::branch:selected:!active {
+  background: {{ TREE_SELECTED_INACTIVE_BG }};
+  color: {{ FG }};
+}
+/* Rounded ends only at the true ends of the row: the left end is the indentation, unless the
+   tree draws none for its top-level rows */
+QTreeView::item:last, QTreeWidget::item:last {
+  border-top-right-radius: {{ RADIUS_SMALL }};
+  border-bottom-right-radius: {{ RADIUS_SMALL }};
+}
+QTreeView[rootIsDecorated="false"]::item:first, QTreeWidget[rootIsDecorated="false"]::item:first {
+  border-top-left-radius: {{ RADIUS_SMALL }};
+  border-bottom-left-radius: {{ RADIUS_SMALL }};
+}
+QTreeView[rootIsDecorated="false"]::item:only-one,
+QTreeWidget[rootIsDecorated="false"]::item:only-one { border-radius: {{ RADIUS_SMALL }}; }
 
 QTreeView::branch, QTreeWidget::branch {
   background: transparent;
   border: none;
 }
-QTreeView::branch:selected, QTreeWidget::branch:selected { background: {{ PRIMARY }}; }
 QTreeView::branch:closed:has-children,
 QTreeWidget::branch:closed:has-children {
   image: {{ "chevron_right" | material_icon_url(size="14,14", color=MUTED_FG) }};
@@ -1018,28 +1046,16 @@ QTreeWidget::branch:open:has-children {
   image: {{ "expand_more" | material_icon_url(size="14,14", color=MUTED_FG) }};
 }
 QTreeView::branch:closed:has-children:hover,
-QTreeWidget::branch:closed:has-children:hover {
+QTreeWidget::branch:closed:has-children:hover,
+QTreeView::branch:selected:closed:has-children,
+QTreeWidget::branch:selected:closed:has-children {
   image: {{ "chevron_right" | material_icon_url(size="14,14", color=FG) }};
 }
 QTreeView::branch:open:has-children:hover,
-QTreeWidget::branch:open:has-children:hover {
-  image: {{ "expand_more" | material_icon_url(size="14,14", color=FG) }};
-}
-QTreeView::branch:selected:closed:has-children,
-QTreeWidget::branch:selected:closed:has-children {
-  image: {{ "chevron_right" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
-}
+QTreeWidget::branch:open:has-children:hover,
 QTreeView::branch:selected:open:has-children,
 QTreeWidget::branch:selected:open:has-children {
-  image: {{ "expand_more" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
-}
-QTreeView::branch:selected:!active:closed:has-children,
-QTreeWidget::branch:selected:!active:closed:has-children {
-  image: {{ "chevron_right" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
-}
-QTreeView::branch:selected:!active:open:has-children,
-QTreeWidget::branch:selected:!active:open:has-children {
-  image: {{ "expand_more" | material_icon_url(size="14,14", color=ON_PRIMARY) }};
+  image: {{ "expand_more" | material_icon_url(size="14,14", color=FG) }};
 }
 
 QTableView, QTableWidget {
@@ -1050,7 +1066,7 @@ QTableView, QTableWidget {
   outline: 0;
   qproperty-alternatingRowColors: true;
   qproperty-showGrid: 0;
-  alternate-background-color: {{ ALT_BG }};
+  alternate-background-color: {{ ROW_ALT }};
   gridline-color: transparent;
   selection-background-color: {{ PRIMARY }};
   selection-color: {{ ON_PRIMARY }};
@@ -1058,9 +1074,12 @@ QTableView, QTableWidget {
 QTableView::item, QTableWidget::item {
   background: transparent;
   border: none;
-  padding: 2px 6px;
+  padding: 0px 2px;
 }
-QTableView::item:hover, QTableWidget::item:hover { background: {{ HOVER_BG }}; }
+QTableView::item:hover, QTableWidget::item:hover {
+  background: {{ ROW_HOVER }};
+  color: {{ FG }};
+}
 QTableView::item:selected, QTableWidget::item:selected {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
@@ -1072,6 +1091,90 @@ QTableView::item:selected:!active, QTableWidget::item:selected:!active {
   background: {{ PRIMARY }};
   color: {{ ON_PRIMARY }};
 }
+QTableView::item:first, QTableWidget::item:first {
+  border-top-left-radius: {{ RADIUS_SMALL }};
+  border-bottom-left-radius: {{ RADIUS_SMALL }};
+}
+QTableView::item:last, QTableWidget::item:last {
+  border-top-right-radius: {{ RADIUS_SMALL }};
+  border-bottom-right-radius: {{ RADIUS_SMALL }};
+}
+QTableView::item:only-one, QTableWidget::item:only-one { border-radius: {{ RADIUS_SMALL }}; }
+
+/* Grid trees (dynamic property variant="grid"): editors placed with setItemWidget fill their
+   cell edge to edge and the cells are split by thin lines, so the rows read as a table. The
+   editors drop their own box; focus brings an accent edge back, and a widget's own style sheet
+   (the red edge of an invalid device or signal) still wins. */
+QTreeView[variant="grid"]::item, QTreeWidget[variant="grid"]::item,
+QTreeView[variant="grid"]::item:first, QTreeWidget[variant="grid"]::item:first,
+QTreeView[variant="grid"]::item:last, QTreeWidget[variant="grid"]::item:last,
+QTreeView[variant="grid"]::item:only-one, QTreeWidget[variant="grid"]::item:only-one {
+  padding: 0px;
+  border-radius: 0px;
+  border: none;
+  border-right: 1px solid {{ GRID_LINE }};
+  border-bottom: 1px solid {{ GRID_LINE }};
+}
+QTreeView[variant="grid"] QComboBox, QTreeWidget[variant="grid"] QComboBox,
+QTreeView[variant="grid"] QAbstractSpinBox, QTreeWidget[variant="grid"] QAbstractSpinBox,
+QTreeView[variant="grid"] QPushButton, QTreeWidget[variant="grid"] QPushButton,
+QTreeView[variant="grid"] QLineEdit, QTreeWidget[variant="grid"] QLineEdit {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0px;
+  margin: 0px;
+}
+QTreeView[variant="grid"] QComboBox:hover, QTreeWidget[variant="grid"] QComboBox:hover,
+QTreeView[variant="grid"] QAbstractSpinBox:hover, QTreeWidget[variant="grid"] QAbstractSpinBox:hover,
+QTreeView[variant="grid"] QPushButton:hover, QTreeWidget[variant="grid"] QPushButton:hover {
+  background: {{ HOVER_BG }};
+}
+QTreeView[variant="grid"] QComboBox:focus, QTreeWidget[variant="grid"] QComboBox:focus,
+QTreeView[variant="grid"] QAbstractSpinBox:focus, QTreeWidget[variant="grid"] QAbstractSpinBox:focus,
+QTreeView[variant="grid"] QPushButton:focus, QTreeWidget[variant="grid"] QPushButton:focus,
+QTreeView[variant="grid"] QLineEdit:focus, QTreeWidget[variant="grid"] QLineEdit:focus,
+QTreeView[variant="grid"] QComboBox:on, QTreeWidget[variant="grid"] QComboBox:on {
+  border: 1px solid {{ PRIMARY }};
+}
+/* Narrow cells: less room around the text and arrow than a free-standing combo needs */
+QTreeView[variant="grid"] QComboBox, QTreeWidget[variant="grid"] QComboBox {
+  padding: 4px 22px 4px 6px;
+}
+QTreeView[variant="grid"] QComboBox::drop-down, QTreeWidget[variant="grid"] QComboBox::drop-down {
+  width: 20px;
+}
+QTreeView[variant="grid"] QComboBox QLineEdit, QTreeWidget[variant="grid"] QComboBox QLineEdit {
+  border: none;
+  background: transparent;
+}
+/* A grid tree is one table of fields: field fill and edge, so it stands out from the panel or
+   card it sits on. Listed with the cards dock selector too, which otherwise drops the frame of
+   every view inside a dock (dialogs opened from a dock included). The header band's outer
+   corners follow the rounding, so it does not poke out of the edge. */
+QTreeView[variant="grid"], QTreeWidget[variant="grid"],
+ads--CDockManager[variant="cards"] ads--CDockWidget QTreeView[variant="grid"],
+ads--CDockManager[variant="cards"] ads--CDockWidget QTreeWidget[variant="grid"] {
+  background: {{ FIELD_BG }};
+  border: 1px solid {{ FIELD_EDGE }};
+  border-radius: {{ RADIUS_SMALL }};
+}
+QTreeView[variant="grid"] QHeaderView, QTreeWidget[variant="grid"] QHeaderView {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+}
+/* Read-only cells (labels, buttons that open a dialog) start their text where the editors do.
+   Labels keep the full text colour: muted text is too faint on selected rows. A colour swatch
+   keeps its centred code. */
+QTreeView[variant="grid"] QLabel, QTreeWidget[variant="grid"] QLabel {
+  padding: 0px 7px;
+}
+QTreeView[variant="grid"] QPushButton, QTreeWidget[variant="grid"] QPushButton {
+  padding: 4px 7px;
+  text-align: left;
+}
+QTreeView[variant="grid"] ColorButtonNative, QTreeWidget[variant="grid"] ColorButtonNative {
+  text-align: center;
+}
 
 /* Frameless variants for embedded views */
 QListView[frameless="true"],
@@ -1082,7 +1185,7 @@ QTableView[frameless="true"], QTableWidget[frameless="true"] {
 }
 
 /* Headers */
-QHeaderView { background: transparent; }
+QHeaderView { background: transparent; border: none; }
 QHeaderView::section {
   background: transparent;
   color: {{ MUTED_FG }};
@@ -1094,6 +1197,72 @@ QHeaderView::section:horizontal { border-bottom: 1px solid {{ BORDER }}; }
 QHeaderView::section:vertical { border-right: 1px solid {{ BORDER }}; }
 QHeaderView::section:hover { background: {{ HOVER_BG }}; color: {{ FG }}; }
 QHeaderView::section:pressed { background: {{ PRESSED_BG }}; color: {{ FG }}; }
+/* Column headers of trees and tables: a band of their own, a translucent step from whatever
+   surface the view sits on (card or panel), with thin column separators and one straight line
+   under it. In a table with a row header the sections draw the band (each painted once), so it
+   ends with the last column; trees and tables without a row header hand it to the header
+   itself, further down. The :horizontal states keep these rules above the general ones. */
+QTreeView QHeaderView::section:horizontal, QTreeWidget QHeaderView::section:horizontal,
+QTableView QHeaderView::section:horizontal, QTableWidget QHeaderView::section:horizontal {
+  background: {{ HEADER_BAND_BG }};
+  color: {{ HEADER_FG }};
+  border: none;
+  border-right: 1px solid {{ HEADER_SEPARATOR }};
+  border-bottom: 1px solid {{ BORDER }};
+  border-radius: 0px;
+}
+QTreeView QHeaderView::section:horizontal:last, QTreeWidget QHeaderView::section:horizontal:last,
+QTableView QHeaderView::section:horizontal:last,
+QTableWidget QHeaderView::section:horizontal:last,
+QTreeView QHeaderView::section:horizontal:only-one,
+QTreeWidget QHeaderView::section:horizontal:only-one,
+QTableView QHeaderView::section:horizontal:only-one,
+QTableWidget QHeaderView::section:horizontal:only-one {
+  border-right: none;
+}
+/* A table's last section takes the view's rounded top-right corner (its radius minus the 1px
+   frame). Its top-left corner belongs to the corner button, which carries the band there. */
+QTableView QHeaderView::section:horizontal:last,
+QTableWidget QHeaderView::section:horizontal:last,
+QTableView QHeaderView::section:horizontal:only-one,
+QTableWidget QHeaderView::section:horizontal:only-one {
+  border-top-right-radius: 7px;
+}
+QTreeView QHeaderView::section:horizontal:hover, QTreeWidget QHeaderView::section:horizontal:hover,
+QTableView QHeaderView::section:horizontal:hover,
+QTableWidget QHeaderView::section:horizontal:hover,
+QTreeView QHeaderView::section:horizontal:pressed,
+QTreeWidget QHeaderView::section:horizontal:pressed,
+QTableView QHeaderView::section:horizontal:pressed,
+QTableWidget QHeaderView::section:horizontal:pressed {
+  background: {{ HEADER_BAND_BG }};
+  color: {{ FG }};
+}
+/* Where the column header is the view's only header (trees, and tables marked
+   rowHeader="hidden"), the header itself paints the band and the line under it: the band then
+   keeps the view's rounded top corners whatever column is scrolled into them, and runs to the
+   right edge when the last column ends early. Its sections only add the separators. */
+QTreeView QHeaderView, QTreeWidget QHeaderView,
+QTableView[rowHeader="hidden"] QHeaderView, QTableWidget[rowHeader="hidden"] QHeaderView {
+  background: {{ HEADER_BAND_BG }};
+  border-bottom: 1px solid {{ BORDER }};
+  border-top-left-radius: 7px;
+  border-top-right-radius: 7px;
+}
+QTreeView QHeaderView::section:horizontal, QTreeWidget QHeaderView::section:horizontal,
+QTreeView QHeaderView::section:horizontal:hover, QTreeWidget QHeaderView::section:horizontal:hover,
+QTreeView QHeaderView::section:horizontal:pressed,
+QTreeWidget QHeaderView::section:horizontal:pressed,
+QTableView[rowHeader="hidden"] QHeaderView::section:horizontal,
+QTableWidget[rowHeader="hidden"] QHeaderView::section:horizontal,
+QTableView[rowHeader="hidden"] QHeaderView::section:horizontal:hover,
+QTableWidget[rowHeader="hidden"] QHeaderView::section:horizontal:hover,
+QTableView[rowHeader="hidden"] QHeaderView::section:horizontal:pressed,
+QTableWidget[rowHeader="hidden"] QHeaderView::section:horizontal:pressed {
+  background: transparent;
+  border-bottom: none;
+  border-top-right-radius: 0px;
+}
 QHeaderView::down-arrow {
   image: {{ "keyboard_arrow_down" | material_icon_url(size="14,14", color=FG) }};
   width: 14px;
@@ -1106,11 +1275,13 @@ QHeaderView::up-arrow {
   height: 14px;
   subcontrol-position: center right;
 }
+/* The corner button starts a table's header band and takes the view's rounded top-left corner. */
 QTableCornerButton::section {
-  background: transparent;
+  background: {{ HEADER_BAND_BG }};
   border: none;
   border-bottom: 1px solid {{ BORDER }};
-  border-right: 1px solid {{ BORDER }};
+  border-right: 1px solid {{ HEADER_SEPARATOR }};
+  border-top-left-radius: 7px;
 }
 
 /* ---------------------------------------------------------------------
@@ -1257,23 +1428,31 @@ QTabBar QToolButton:pressed { background: {{ BUTTON_PRESSED_BG }}; }
 /* ---------------------------------------------------------------------
    Containers
    --------------------------------------------------------------------- */
+/* Group boxes as tinted panels: a fill sunk from the card and a soft edge, title inside */
 QGroupBox {
-  font-weight: bold;
-  background: transparent;
-  border: 1px solid {{ BORDER }};
-  border-radius: {{ RADIUS_MEDIUM }};
-  margin-top: 8px;
-  padding: 2px 1px 1px 1px;
+  font-weight: 600;
+  background: {{ PANEL_BG }};
+  border: 1px solid {{ PANEL_EDGE }};
+  border-radius: {{ RADIUS_SMALL }};
+  margin-top: 0px;
+  padding: 30px 8px 8px 8px;
 }
 QGroupBox::title {
-  subcontrol-origin: margin;
+  subcontrol-origin: padding;
   subcontrol-position: top left;
-  left: 7px;
-  margin: 0 2px 0 3px;
-  background-color: {{ BG }};
+  left: 12px;
+  top: 9px;
+  padding: 0px;
+  margin: 0px;
+  background: transparent;
   color: {{ FG }};
 }
-QGroupBox:flat { border-color: transparent; }
+QGroupBox:flat { background: transparent; border: none; }
+/* Foldable group boxes (bec_widgets CollapsibleGroupBox): the flat one is a section inside a
+   form, so it lines up with the form instead of insetting like a panel */
+QGroupBox[collapsible="true"][flat="true"] { padding: 28px 0px 0px 0px; border-radius: 0px; }
+QGroupBox[collapsible="true"][flat="true"]::title { left: 0px; top: 6px; }
+QGroupBox[collapsible="true"] > QToolButton#CollapsibleGroupBoxToggle { padding: 1px; }
 QGroupBox::indicator {
   width: 16px;
   height: 16px;
@@ -1433,10 +1612,6 @@ ads--CDockAreaWidget {
   border: 1px solid {{ BORDER }};
   background: transparent;
 }
-ads--CDockManager[variant="cards"] ads--CDockAreaWidget {
-  border-radius: {{ RADIUS_MEDIUM }};
-  padding: 2px;
-}
 ads--CDockManager[variant="compact"] ads--CDockAreaWidget { padding: 0; }
 
 ads--CDockWidgetTab {
@@ -1458,16 +1633,27 @@ ads--CDockWidgetTab:hover {
 ads--CDockWidgetTab[activeTab="true"] { border-bottom: 2px solid {{ BORDER_STRONG }}; }
 ads--CDockWidgetTab[focused="true"] { border-bottom: 2px solid {{ PRIMARY }}; }
 
+/* Title bar buttons, including the dock settings action bec_widgets adds: one size, one icon
+   size, centred on the tab label line */
 #tabCloseButton,
 #dockAreaCloseButton,
 #detachGroupButton,
-#tabsMenuButton {
-  margin-top: 2px;
+#tabsMenuButton,
+#dockSettingsAction {
   background: transparent;
   border: 1px solid transparent;
   border-radius: {{ RADIUS_SMALL }};
   padding: 0;
   qproperty-iconSize: 16px;
+}
+#dockAreaCloseButton,
+#detachGroupButton,
+#tabsMenuButton,
+#dockSettingsAction {
+  min-width: 24px;
+  max-width: 24px;
+  min-height: 24px;
+  max-height: 24px;
 }
 #tabCloseButton,
 #dockAreaCloseButton {
@@ -1478,6 +1664,10 @@ ads--CDockWidgetTab[focused="true"] { border-bottom: 2px solid {{ PRIMARY }}; }
   qproperty-icon: {{ "open_in_new" | material_icon_url(size="16,16", color=FG) }},
                   {{ "open_in_new" | material_icon_url(size="16,16", color=DISABLED_FG) }} disabled;
 }
+#dockSettingsAction {
+  qproperty-icon: {{ "settings" | material_icon_url(size="16,16", color=FG) }},
+                  {{ "settings" | material_icon_url(size="16,16", color=DISABLED_FG) }} disabled;
+}
 #tabsMenuButton {
   qproperty-icon: {{ "arrow_drop_down" | material_icon_url(size="16,16", color=FG) }},
                   {{ "arrow_drop_down" | material_icon_url(size="16,16", color=DISABLED_FG) }} disabled;
@@ -1485,11 +1675,13 @@ ads--CDockWidgetTab[focused="true"] { border-bottom: 2px solid {{ PRIMARY }}; }
 #tabCloseButton:hover,
 #dockAreaCloseButton:hover,
 #detachGroupButton:hover,
-#tabsMenuButton:hover { background: {{ HOVER_BG }}; }
+#tabsMenuButton:hover,
+#dockSettingsAction:hover { background: {{ HOVER_BG }}; }
 #tabCloseButton:pressed,
 #dockAreaCloseButton:pressed,
 #detachGroupButton:pressed,
-#tabsMenuButton:pressed { background: {{ PRESSED_BG }}; }
+#tabsMenuButton:pressed,
+#dockSettingsAction:pressed { background: {{ PRESSED_BG }}; }
 
 #tabsMenuButton::menu-indicator,
 #tabsMenuButton::tear {
@@ -1499,23 +1691,127 @@ ads--CDockWidgetTab[focused="true"] { border-bottom: 2px solid {{ PRIMARY }}; }
   margin: 0;
   padding: 0;
 }
-#dockSettingsAction { padding: 0; }
 
-ads--CDockManager[variant="cards"] ads--CDockSplitter::handle {
-  background: transparent;
-  height: 8px;
-  margin: 0;
-  border-radius: 2px;
+/* Drop indicators while dragging a dock: theme colours instead of the ADS defaults. The drop
+   preview rectangle is painted with the palette Highlight, which is PRIMARY already. */
+ads--CDockOverlayCross {
+  qproperty-iconColors: "{{ DOCK_CROSS_COLORS }}";
 }
+
 ads--CDockManager[variant="compact"] ads--CDockSplitter::handle {
   background: transparent;
   height: 0;
   margin: 0;
 }
 ads--CDockManager ads--CDockSplitter::handle { background: {{ BORDER }}; }
-ads--CDockManager[variant="cards"] ads--CDockSplitter::handle { background: transparent; }
-ads--CDockManager ads--CDockSplitter::handle:hover { background: {{ SPLITTER_HOVER }}; }
-ads--CDockManager ads--CDockSplitter::handle:pressed { background: {{ PRIMARY }}; }
+
+/* Cards: every dock area is a soft card on a darker canvas. The global tab and title bar rules
+   above stay for "compact"; everything here is scoped to "cards" so it wins. */
+ads--CDockManager[variant="cards"] { background: {{ CANVAS }}; }
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle {
+  background: transparent;
+  height: 8px;
+  margin: 0;
+}
+/* Splitters between docks: quiet while idle, a centred accent line on hover that widens while
+   dragging. The handles are 8 px in cards and 4 px in compact; margins narrow the painted part. */
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:horizontal:hover {
+  background: {{ PRIMARY }};
+  margin: 0px 3px;
+  border-radius: 1px;
+}
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:vertical:hover {
+  background: {{ PRIMARY }};
+  margin: 3px 0px;
+  border-radius: 1px;
+}
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:horizontal:pressed {
+  background: {{ PRIMARY }};
+  margin: 0px 2px;
+  border-radius: 2px;
+}
+ads--CDockManager[variant="cards"] ads--CDockSplitter::handle:vertical:pressed {
+  background: {{ PRIMARY }};
+  margin: 2px 0px;
+  border-radius: 2px;
+}
+ads--CDockManager[variant="compact"] ads--CDockSplitter::handle:horizontal:hover {
+  background: {{ PRIMARY }};
+  margin: 0px 1px;
+}
+ads--CDockManager[variant="compact"] ads--CDockSplitter::handle:vertical:hover {
+  background: {{ PRIMARY }};
+  margin: 1px 0px;
+}
+ads--CDockManager[variant="compact"] ads--CDockSplitter::handle:pressed {
+  background: {{ PRIMARY }};
+  margin: 0px;
+}
+ads--CDockManager[variant="cards"] ads--CDockAreaWidget {
+  background: {{ CARD_SURFACE }};
+  border: 1px solid {{ CARD_EDGE }};
+  border-radius: {{ CARD_RADIUS }};
+  /* Just enough to keep edge-to-edge content (plots) inside the rounded corners; widgets with
+     their own layout margins provide the rest of the inset */
+  padding: 0px 2px 4px 2px;
+}
+ads--CDockManager[variant="cards"] ads--CDockAreaWidget[focused="true"] {
+  border: 1px solid {{ PRIMARY }};
+}
+ads--CDockManager[variant="cards"] ads--CDockAreaTitleBar {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid {{ CARD_EDGE }};
+  margin: 0px 4px;
+  padding: 3px 0px 3px 0px;
+  min-height: 30px;
+}
+ads--CDockManager[variant="cards"] ads--CDockAreaWidget[focused="true"] ads--CDockAreaTitleBar {
+  border-bottom: 1px solid {{ CARD_EDGE }};
+}
+ads--CDockManager[variant="cards"] ads--CDockAreaTabBar,
+ads--CDockManager[variant="cards"] ads--CDockAreaTabBar > QWidget,
+ads--CDockManager[variant="cards"] ads--CDockAreaTabBar > QWidget > QWidget {
+  background: transparent;
+}
+/* Tabs: a 2px line under the label; hover first so active and focused keep their line */
+ads--CDockManager[variant="cards"] ads--CDockWidgetTab {
+  background: transparent;
+  border: none;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  padding: 0px 2px;
+}
+ads--CDockManager[variant="cards"] ads--CDockWidgetTab:hover {
+  background: transparent;
+  border-bottom: 2px solid {{ CARD_EDGE }};
+}
+ads--CDockManager[variant="cards"] ads--CDockWidgetTab QLabel { color: {{ MUTED_FG }}; }
+ads--CDockManager[variant="cards"] ads--CDockWidgetTab[activeTab="true"] {
+  border-bottom: 2px solid {{ FG }};
+}
+ads--CDockManager[variant="cards"] ads--CDockWidgetTab[activeTab="true"] QLabel { color: {{ FG }}; }
+ads--CDockManager[variant="cards"] ads--CDockWidgetTab[focused="true"] {
+  border-bottom: 2px solid {{ PRIMARY }};
+}
+/* Content sits directly on the card: no box in a box */
+ads--CDockManager[variant="cards"] ads--CDockWidget { background: transparent; border: none; }
+ads--CDockManager[variant="cards"] ads--CDockWidget QAbstractScrollArea { border: none; }
+/* ADS wraps plain widgets in a QScrollArea whose setWidget turns on autoFillBackground */
+ads--CDockManager[variant="cards"] ads--CDockWidget > QScrollArea > QWidget#qt_scrollarea_viewport > QWidget {
+  background: transparent;
+}
+/* Plots in cards: an inset rounded panel, so the plot reads as its own surface in the card */
+ads--CDockManager[variant="cards"] QFrame[variant="plot_background"] {
+  margin: 4px 6px 6px 6px;
+  border: none;
+  border-radius: {{ RADIUS_SMALL }};
+}
+ads--CDockManager[variant="cards"] QFrame[variant="plot_background"] > * {
+  border-radius: {{ RADIUS_SMALL }};
+}
+ads--CDockManager[variant="cards"] ads--CDockWidget QTreeView,
+ads--CDockManager[variant="cards"] ads--CDockWidget QTableView { background: transparent; }
 
 /* ---------------------------------------------------------------------
    PyQtGraph (backgrounds come from pyqtgraph via apply_theme)
