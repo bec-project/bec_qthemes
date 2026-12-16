@@ -22,6 +22,10 @@ button.setIcon(theme_icon("check_circle", "ACCENT_SUCCESS"))
 `theme_icon()` returns a `QIcon` that looks up its color at every paint, so it follows theme switches
 without extra code. Use `material_icon()` for a pixmap or a fixed color.
 
+Widgets that paint or style themselves use `theme_colors()` (the main theme colors as `QColor`),
+`css()` (a color as a QSS `rgba()` string) and `crisp_icon()` / `crisp_pixmap()` (icons rendered for
+the screen of one widget).
+
 `apply_theme()` renders the QSS template with the theme's tokens, sets a matching `QPalette`,
 recolors pyqtgraph plots (when pyqtgraph is installed), and exposes the active theme on the
 application object:
@@ -33,6 +37,8 @@ app.theme.theme
 app.theme.color("PRIMARY")
 # semantic accents (.default/.warning/.emergency/.success/.highlight)
 app.theme.accent_colors
+# corner radius in pixels
+app.theme.radius("CARD_RADIUS")
 # Qt signal emitted on theme switches
 app.theme.theme_changed
 ```
