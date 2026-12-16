@@ -461,13 +461,13 @@ QComboBox:on {
   border: 2px solid {{ FOCUS_RING }};
   padding: 3px 27px 3px 7px;
 }
+
+QComboBox:editable { background: {{ FIELD_BG2 }}; }
 QComboBox:disabled {
   color: {{ DISABLED_FG }};
   background: {{ DISABLED_BG }};
   border-color: {{ DISABLED_BORDER }};
 }
-
-QComboBox:editable { background: {{ FIELD_BG2 }}; }
 QComboBox:editable QLineEdit,
 QComboBox:editable QLineEdit:focus,
 QComboBox:editable QLineEdit:hover {
@@ -543,16 +543,16 @@ QLineEdit:focus {
   border: 2px solid {{ FOCUS_RING }};
   padding: 4px 7px;
 }
-QLineEdit:disabled {
-  color: {{ DISABLED_FG }};
-  background: {{ DISABLED_BG }};
-  border-color: {{ DISABLED_BORDER }};
-}
 QLineEdit:read-only,
 QLineEdit[readOnly="true"] {
   background: {{ CARD_BG }};
   color: {{ FG }};
   border-color: {{ BORDER }};
+}
+QLineEdit:disabled {
+  color: {{ DISABLED_FG }};
+  background: {{ DISABLED_BG }};
+  border-color: {{ DISABLED_BORDER }};
 }
 
 QLineEdit:read-only:focus,
@@ -604,17 +604,17 @@ QPlainTextEdit:focus, QTextEdit:focus {
   border: 2px solid {{ FOCUS_RING }};
   padding: 3px 5px;
 }
-QPlainTextEdit:disabled, QTextEdit:disabled {
-  color: {{ DISABLED_FG }};
-  background: {{ DISABLED_BG }};
-  border-color: {{ DISABLED_BORDER }};
-}
 QPlainTextEdit:read-only, QTextEdit:read-only,
 QPlainTextEdit[readOnly="true"], QTextEdit[readOnly="true"] {
   background: {{ CARD_BG }};
   color: {{ FG }};
   border: 1px solid {{ BORDER }};
   padding: 4px 6px;
+}
+QPlainTextEdit:disabled, QTextEdit:disabled {
+  color: {{ DISABLED_FG }};
+  background: {{ DISABLED_BG }};
+  border-color: {{ DISABLED_BORDER }};
 }
 QPlainTextEdit:read-only:focus, QTextEdit:read-only:focus,
 QPlainTextEdit[readOnly="true"]:focus, QTextEdit[readOnly="true"]:focus {
@@ -662,16 +662,16 @@ QAbstractSpinBox:focus {
   padding: 3px 1px 3px 5px;
 }
 QAbstractSpinBox[buttonSymbols="2"]:focus { padding-right: 5px; }
-QAbstractSpinBox:disabled {
-  color: {{ DISABLED_FG }};
-  background: {{ DISABLED_BG }};
-  border-color: {{ DISABLED_BORDER }};
-}
 QAbstractSpinBox:read-only,
 QAbstractSpinBox[readOnly="true"] {
   background: {{ CARD_BG }};
   color: {{ FG }};
   border-color: {{ BORDER }};
+}
+QAbstractSpinBox:disabled {
+  color: {{ DISABLED_FG }};
+  background: {{ DISABLED_BG }};
+  border-color: {{ DISABLED_BORDER }};
 }
 
 QAbstractSpinBox:read-only:focus,
