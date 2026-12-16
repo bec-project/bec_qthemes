@@ -1,11 +1,12 @@
 from collections import Counter
+from unittest import mock
 
 import pytest
 from qtpy.QtCore import QSize
-from qtpy.QtGui import QIcon
-from qtpy.QtWidgets import QPushButton
+from qtpy.QtGui import QColor, QIcon
+from qtpy.QtWidgets import QApplication, QPushButton, QWidget
 
-from bec_qthemes import apply_theme, theme_icon
+from bec_qthemes import apply_theme, crisp_icon, crisp_pixmap, theme_icon
 from bec_qthemes._derive import normalize_mapping
 from bec_qthemes._theme_io import THEMES_PATH, read_theme_xml
 
@@ -59,3 +60,32 @@ def test_icon_tokens_exist_in_the_built_in_themes(theme):
     used = {"FG", "SIDE_FG", "PRIMARY", "ON_PRIMARY"}
     used |= {f"ACCENT_{name}" for name in ("DEFAULT", "SUCCESS", "WARNING", "EMERGENCY")}
     assert used <= tokens.keys()
+
+
+def test_crisp_icons_render_at_the_device_pixel_ratio(qtbot):
+    host = QWidget()
+    qtbot.addWidget(host)
+    with mock.patch.object(host, "devicePixelRatioF", return_value=2.0):
+        pixmap = crisp_pixmap("delete", 18, QColor("red"), widget=host)
+        icon = crisp_icon("delete", 18, QColor("red"), widget=host)
+    assert pixmap.size() == QSize(36, 36)
+    assert pixmap.devicePixelRatio() == 2.0
+    assert QSize(36, 36) in icon.availableSizes(QIcon.Mode.Normal)
+    normal = icon.pixmap(QSize(18, 18), 2.0, QIcon.Mode.Normal).toImage()
+    disabled = icon.pixmap(QSize(18, 18), 2.0, QIcon.Mode.Disabled).toImage()
+    assert normal.size() == QSize(36, 36)
+    assert normal != disabled
+
+
+def test_crisp_pixmap_applies_the_ratio_once_on_hidpi_applications(qtbot):
+    """The icon keeps its logical size when the application itself runs at ratio 2."""
+    host = QWidget()
+    qtbot.addWidget(host)
+    app = QApplication.instance()
+    with (
+        mock.patch.object(host, "devicePixelRatioF", return_value=2.0),
+        mock.patch.object(app, "devicePixelRatio", return_value=2.0),
+    ):
+        pixmap = crisp_pixmap("check_circle", 16, QColor("green"), filled=True, widget=host)
+    assert pixmap.size() == QSize(32, 32)
+    assert pixmap.deviceIndependentSize().toSize() == QSize(16, 16)

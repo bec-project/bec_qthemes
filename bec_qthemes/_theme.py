@@ -6,6 +6,7 @@ from qtpy.QtCore import Property, QObject, Signal
 from qtpy.QtGui import QColor
 
 _RGBA_RE = re.compile(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([0-9.]+)\s*(%?)\s*)?\)")
+_PX_RE = re.compile(r"(\d+)(?:px)?")
 
 ACCENT_COLORS = {
     "light": {
@@ -87,7 +88,14 @@ class Theme(QObject):
         super().__init__(parent)
         self._theme = theme
         self._colors = self._to_qcolors(colors)
+        self._radii = self._to_radii(colors)
         self.accent_colors = AccentColors(self._colors)
+
+    @staticmethod
+    def _to_radii(tokens: dict[str, str]) -> dict[str, int]:
+        """Pick the corner radius tokens, in pixels."""
+        matches = {key: _PX_RE.fullmatch(value.strip()) for key, value in tokens.items()}
+        return {key: int(match[1]) for key, match in matches.items() if match and "RADIUS" in key}
 
     @staticmethod
     def _to_qcolors(colors: dict[str, str]) -> dict[str, QColor]:
@@ -103,6 +111,7 @@ class Theme(QObject):
         """Change the theme and its colors."""
         self._theme = theme
         self._colors = self._to_qcolors(colors)
+        self._radii = self._to_radii(colors)
         self.accent_colors = AccentColors(self._colors)
         self.theme_changed.emit(theme)
 
@@ -114,6 +123,10 @@ class Theme(QObject):
     def color(self, key: str, fallback: str = "#000000") -> QColor:
         """Get a color from the theme by key."""
         return QColor(self._colors.get(key, fallback))
+
+    def radius(self, key: str, fallback: int = 0) -> int:
+        """Get a corner radius in pixels, e.g. ``"CARD_RADIUS"``, for widgets that paint it."""
+        return self._radii.get(key, fallback)
 
     def __getitem__(self, key: str) -> QColor:
         """Get a color from the theme by key."""
