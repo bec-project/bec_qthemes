@@ -2,7 +2,17 @@
 
 import pytest
 from qtpy.QtGui import QColor
-from qtpy.QtWidgets import QCheckBox, QLineEdit, QMenuBar, QPushButton, QStatusBar, QToolBar
+from qtpy.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QLineEdit,
+    QMenuBar,
+    QPushButton,
+    QSpinBox,
+    QStatusBar,
+    QTextEdit,
+    QToolBar,
+)
 
 from bec_qthemes import apply_theme
 from bec_qthemes._derive import contrast_ratio, ensure_contrast, normalize_mapping, qcolor
@@ -131,6 +141,36 @@ def test_disabled_buttons_lose_their_color(qapp, qtbot, variant):
     button.resize(80, 30)
     button.setEnabled(False)
     assert _pixel(button) == qapp.theme.color("DISABLED_BG").name()
+
+
+def _editable_combo():
+    combo = QComboBox()
+    combo.setEditable(True)
+    return combo
+
+
+def _read_only(widget):
+    widget.setReadOnly(True)
+    return widget
+
+
+@pytest.mark.parametrize(
+    "factory",
+    [
+        _editable_combo,
+        lambda: _read_only(QLineEdit()),
+        lambda: _read_only(QSpinBox()),
+        lambda: _read_only(QTextEdit()),
+    ],
+    ids=["editable combo", "line edit", "spin box", "text edit"],
+)
+def test_disabled_fields_look_disabled_in_every_state(qapp, qtbot, factory):
+    apply_theme("light")
+    widget = factory()
+    qtbot.addWidget(widget)
+    widget.resize(140, 30)
+    widget.setEnabled(False)
+    assert _pixel(widget, x=60) == qapp.theme.color("DISABLED_BG").name()
 
 
 @pytest.mark.parametrize(
