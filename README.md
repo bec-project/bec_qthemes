@@ -10,13 +10,17 @@ used without bec_qthemes.
 
 ```python
 from qtpy.QtWidgets import QApplication
-from bec_qthemes import apply_theme, material_icon
+from bec_qthemes import apply_theme, theme_icon
 
 app = QApplication([])
 apply_theme("dark")  # or "light", a user theme name, or a Path to a theme XML
 
-button.setIcon(material_icon("home", convert_to_pixmap=False))
+button.setIcon(theme_icon("home"))
+button.setIcon(theme_icon("check_circle", "ACCENT_SUCCESS"))
 ```
+
+`theme_icon()` returns a `QIcon` that looks up its color at every paint, so it follows theme switches
+without extra code. Use `material_icon()` for a pixmap or a fixed color.
 
 `apply_theme()` renders the QSS template with the theme's tokens, sets a matching `QPalette`,
 recolors pyqtgraph plots (when pyqtgraph is installed), and exposes the active theme on the
