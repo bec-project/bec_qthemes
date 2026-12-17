@@ -1,6 +1,146 @@
 # CHANGELOG
 
 
+## v1.5.0 (2026-12-17)
+
+### Bug Fixes
+
+- **cache**: Fall back to a temporary directory when the cache is not writable
+  ([`7792420`](https://github.com/bec-project/bec_qthemes/commit/7792420239b200ff3000d3a33dc967368a503e7e))
+
+- **cache**: Write icon files atomically
+  ([`28df860`](https://github.com/bec-project/bec_qthemes/commit/28df8608ffa6fc0259dab0db313ad0f834d15fbb))
+
+- **editor**: Apply through the shared path so widgets follow its changes
+  ([`4a7bf82`](https://github.com/bec-project/bec_qthemes/commit/4a7bf8272190fa12de0bc02f1b74bcdffba7acb3))
+
+- **editor**: Free the color dialog after each pick
+  ([`e1b8bfc`](https://github.com/bec-project/bec_qthemes/commit/e1b8bfc42d0d1b35d3488cc49ca93bb86e2519e5))
+
+- **editor**: Reject theme names outside the themes folder and ask before replacing
+  ([`a724fee`](https://github.com/bec-project/bec_qthemes/commit/a724feec62b92389ba7df876671d8d10d5a8ee33))
+
+- **editor**: Tie the file watcher to the editor lifetime
+  ([`a79a1da`](https://github.com/bec-project/bec_qthemes/commit/a79a1da420d0c158e057cc6aebdc17e99a62ce9b))
+
+- **filter**: Return an empty url for a bad rotate argument
+  ([`36f3ad6`](https://github.com/bec-project/bec_qthemes/commit/36f3ad64989fd37fa3608c0c576a8037b2b8349c))
+
+- **palette**: Keep link text readable on fields
+  ([`15cec3c`](https://github.com/bec-project/bec_qthemes/commit/15cec3ca37f228b40162abfa94632f77388e44b6))
+
+- **palette**: Keep placeholder text readable
+  ([`22a341f`](https://github.com/bec-project/bec_qthemes/commit/22a341fb9da30404a059153a86f0c0731b1053e5))
+
+- **palette**: Set the accent role
+  ([`ad1d569`](https://github.com/bec-project/bec_qthemes/commit/ad1d569070ac05a486ef2b512c7a320cfd7b92b2))
+
+- **plots**: Restyle plain PlotWidgets on theme switches
+  ([`97f00ff`](https://github.com/bec-project/bec_qthemes/commit/97f00ffd3c4436a0b2a0abf8162aa4973900e629))
+
+- **stylesheet**: Keep tool button padding out of buttons inside line edits
+  ([`d19b55a`](https://github.com/bec-project/bec_qthemes/commit/d19b55a1639685768f09787a0e5e965fd64366c2))
+
+- **stylesheet**: Replace the grey default bars between docks
+  ([`fec574c`](https://github.com/bec-project/bec_qthemes/commit/fec574c10dfa254bff0bc4a90bd8b0712330f6aa))
+
+- **stylesheet**: Show disabled default buttons as disabled
+  ([`b26e796`](https://github.com/bec-project/bec_qthemes/commit/b26e7961053dd24aa1cd911211cfb2d560d02a38))
+
+- **stylesheet**: Show disabled editable combo boxes and read-only fields as disabled
+  ([`487571d`](https://github.com/bec-project/bec_qthemes/commit/487571dd561a7430c18190610f4314b5e57b2719))
+
+- **stylesheet**: Show the focus ring on read-only fields
+  ([`54c887f`](https://github.com/bec-project/bec_qthemes/commit/54c887f555227dc7257da5db73a6270668cc47c2))
+
+- **stylesheet**: Stop clipping tool box tabs
+  ([`9661c09`](https://github.com/bec-project/bec_qthemes/commit/9661c098e38903c8ad144c4382c7ed238df87452))
+
+- **theme**: Accept a path string in apply_theme
+  ([`062c682`](https://github.com/bec-project/bec_qthemes/commit/062c682ba245fd20de5598459a1801d87a8159e9))
+
+- **theme**: Hand out copies of theme colors
+  ([`6a9fb7c`](https://github.com/bec-project/bec_qthemes/commit/6a9fb7cccbe7d36cec036d010579e9ad5d7a1823))
+
+- **theme**: Leave the running theme intact when rendering fails
+  ([`64dba68`](https://github.com/bec-project/bec_qthemes/commit/64dba6808f351902eddfc22a4c04fb376e5fbe08))
+
+- **themes**: Make warning and emergency text readable on every surface
+  ([`ccb52ac`](https://github.com/bec-project/bec_qthemes/commit/ccb52ac6f036994bc1c61000bef4bbe811b38722))
+
+### Build System
+
+- Align dev tool pins with bec_widgets
+  ([`4eb1577`](https://github.com/bec-project/bec_qthemes/commit/4eb157747e7f46419b61d6f3d9ee207c12b75a39))
+
+- License under BSD-3-Clause and keep the PyQtDarkTheme notice
+  ([`3891208`](https://github.com/bec-project/bec_qthemes/commit/38912088757c3a3f0883176ea2e763ff27747a1f))
+
+- Replace black and isort with ruff
+  ([`131112b`](https://github.com/bec-project/bec_qthemes/commit/131112b01ba3a76361206271da732d834fb268b4))
+
+### Continuous Integration
+
+- Replace the unused GitLab pipeline with GitHub tests
+  ([`6da7926`](https://github.com/bec-project/bec_qthemes/commit/6da7926af9351068c3e292e2b9b3a3f5e7e3a1d3))
+
+### Documentation
+
+- Describe the design model and effects, update requirements
+  ([`48cbd9c`](https://github.com/bec-project/bec_qthemes/commit/48cbd9cefdc6c01f5913632505e2f08f69661ed2))
+
+### Features
+
+- **effects**: Add opt-in animation, hover glow and elevation helpers
+  ([`dad4d75`](https://github.com/bec-project/bec_qthemes/commit/dad4d75d61f84880f6f4293c2b70b65f3d6493c2))
+
+- **icons**: Add theme_icon that follows the theme colors
+  ([`4e40d26`](https://github.com/bec-project/bec_qthemes/commit/4e40d26ab507a37a50f24e78bac44ff451337c69))
+
+- **stylesheet**: Draw toolbars flat with a hairline
+  ([`02d5231`](https://github.com/bec-project/bec_qthemes/commit/02d5231da9e67da5f4d94bbf26a749f8d238efeb))
+
+- **stylesheet**: Modernize hover, pressed, focus and disabled states
+  ([`0dd82b9`](https://github.com/bec-project/bec_qthemes/commit/0dd82b98d1bdac833e781bbf454191cca1d6a7ad))
+
+- **stylesheet**: Rewrite theme_base.qss with full widget coverage and derived tokens
+  ([`39596c5`](https://github.com/bec-project/bec_qthemes/commit/39596c5875b9c4d7a7a6e6af7375a27fbf9498f1))
+
+- **theme**: Add color and sharp icon helpers for widgets that paint themselves
+  ([`819b33a`](https://github.com/bec-project/bec_qthemes/commit/819b33a63218353d8dd33d04e7eca9f6e6e20912))
+
+- **themes**: Give plots a soft inset panel inside cards
+  ([`cc97871`](https://github.com/bec-project/bec_qthemes/commit/cc978718acb941f655413d6fabce5117992adba4))
+
+- **themes**: Grid variant for trees whose editors fill their cells
+  ([`4fb69fe`](https://github.com/bec-project/bec_qthemes/commit/4fb69fe86a01a065ef264f80d33807a5dac0edf0))
+
+- **themes**: Light up dock splitters with an accent line on hover and drag
+  ([`aa26f4a`](https://github.com/bec-project/bec_qthemes/commit/aa26f4aad9309fe29ebaeabd1bfcffd314cac2ba))
+
+- **themes**: Soft cards dock look with a light mode rework
+  ([`05f5bfc`](https://github.com/bec-project/bec_qthemes/commit/05f5bfc5b9cf51605f4cc497597ec665f714e352))
+
+- **themes**: Tinted panels for group boxes, foldable ones included
+  ([`887576e`](https://github.com/bec-project/bec_qthemes/commit/887576e95ba7f2f2fe6fb8159380c30c12c7f65f))
+
+- **themes**: Tree and table headers as a band inside the rounded edge, rows tinted across
+  ([`78d267e`](https://github.com/bec-project/bec_qthemes/commit/78d267ec8a24022d89a3a02d34fdb68e6cfc8435))
+
+### Performance Improvements
+
+- **cache**: Look up the package version once
+  ([`52c055b`](https://github.com/bec-project/bec_qthemes/commit/52c055b7d1b76ae2b62b278b2fbcee1a634e0752))
+
+### Refactoring
+
+- Remove dead themes and tests and move theme data into the package
+  ([`3ef8589`](https://github.com/bec-project/bec_qthemes/commit/3ef85896949a934745cc7e68a2357c2a9ca12bd2))
+
+- Split theming core from editor tool
+  ([`7db0744`](https://github.com/bec-project/bec_qthemes/commit/7db07446d89c5f72b10fc416c5c3ce1272c8fb5a))
+
+
 ## v1.4.0 (2026-12-11)
 
 ### Features

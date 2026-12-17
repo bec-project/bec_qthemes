@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bec_qthemes"
-version = "1.4.0"
+version = "1.5.0"
 description = "BEC Qt themes"
 readme = "README.md"
 license = "BSD-3-Clause AND MIT"
